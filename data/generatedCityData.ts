@@ -53,6 +53,7 @@ const citySchema = z.object( {
   avoids: z.array( z.object( {
     name: z.string().min( 1 ),
     reason: z.string().min( 1 ),
+    images: z.array( z.string().min( 1 ) ).optional(),
     category: z.string().optional(),
     city: z.string().optional(),
   } ).strict() ),
