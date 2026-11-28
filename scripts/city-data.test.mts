@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { buildKnowledgeBase } from './build-rag-kb.mjs';
 import { findGeneratedCity, parseGeneratedCities } from '../data/generatedCityData';
 import { countCityRecommendations, mergeCityRegistry } from '../data/cityRegistry';
 import { colchesterData } from '../data/colchester';
@@ -20,6 +21,25 @@ import { stockholmData } from '../data/europa/stockholm';
 
 const generatedContent = JSON.parse( await readFile( 'src/DATA.json', 'utf8' ) );
 const cities = parseGeneratedCities( generatedContent );
+
+test( 'city reader preserves generated avoid photos and accepts legacy avoids without photos', () => {
+  const generated = buildKnowledgeBase( `Bath｜Bath（避雷）
+城市标识： bath
+城市描述： Bath
+城市封面： /locations/bath.webp
+国家： uk
+导航顺序： 40
+Sanremo （意大利餐厅）
+避雷原因： 四季披萨太咸
+图片： /contributions/36/1.webp` );
+  const [bath] = parseGeneratedCities( generated );
+  assert.deepEqual( bath.avoids[0].images, ['/contributions/36/1.webp'] );
+  const legacy = { name: 'Older entry', reason: '旧投稿' };
+  const read = ( entry: unknown ) => parseGeneratedCities( { ...generated, cities: [{ ...bath, avoids: [entry] }] } );
+  assert.deepEqual( read( legacy )[0].avoids, [legacy] );
+  assert.throws( () => read( { ...legacy, images: [''] } ) );
+  assert.throws( () => read( { ...legacy, unexpected: true } ) );
+} );
 
 test( 'York maps from generated content into the city page data shape', () =>
 {
