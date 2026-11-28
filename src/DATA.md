@@ -1055,3 +1055,12 @@ BathSushi
 地址： 3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3
 营业时间： Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM
 图片： /contributions/37/1.webp
+Bath｜Bath（避雷）
+Sanremo （意大利餐厅）
+条目标识： submission-36
+避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪
+避雷原因： 新鲜生蚝4.5镑/个 个头不大且不好吃
+避雷原因： 四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）
+避雷原因： 地点：BA1 5AH
+网站： https://sanremobath.co.uk
+图片： /contributions/36/1.webp
