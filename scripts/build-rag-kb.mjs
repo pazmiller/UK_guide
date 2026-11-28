@@ -238,6 +238,16 @@ function validatedEntrySlug( title, explicitSlug )
   return entrySlug;
 }
 
+function avoidEntry( chunk )
+{
+  const { fields, body } = chunkFields( chunk );
+  const reason = [ '避雷原因', '原因', '推荐原因', '备注', '简介' ]
+    .map( key => optionalValue( fields[key] ) ).find( Boolean ) ?? optionalValue( body );
+  if ( !reason ) throw new TypeError( `${chunk.title} needs a reason.` );
+  return { name: chunk.title, reason, category: chunk.section, city: chunk.city,
+    images: validatedImages( chunk.title, fields['图片'] ) };
+}
+
 function buildCities( chunks, cityMetadata )
 {
   const slugs = new Set();
@@ -329,24 +339,7 @@ function buildCities( chunks, cityMetadata )
 
     const avoids = chunks
       .filter( chunk => chunk.city === cityNameEn && chunk.category === 'avoid' )
-      .map( chunk =>
-      {
-        const { fields, body } = chunkFields( chunk );
-        const reason = optionalValue( fields[ '避雷原因' ] )
-          ?? optionalValue( fields[ '原因' ] )
-          ?? optionalValue( fields[ '推荐原因' ] )
-          ?? optionalValue( fields[ '备注' ] )
-          ?? optionalValue( fields[ '简介' ] )
-          ?? optionalValue( body );
-        if ( !reason ) throw new TypeError( `${chunk.title} needs a reason.` );
-
-        return {
-          name: chunk.title,
-          reason,
-          category: chunk.section,
-          city: metadata.nameEn,
-        };
-      } );
+      .map( avoidEntry );
 
     const tips = chunks
       .filter( chunk => chunk.city === cityNameEn && chunk.category === 'tip' )
@@ -668,11 +661,14 @@ export function buildKnowledgeBase( markdown )
 
   flush();
 
+  // Explicit city sections also cover cities whose pages still use legacy TS data.
+  const avoidEntries = chunks.filter( c => c.category === 'avoid' && /｜|\s\|\s/.test( c.section ) ).map( avoidEntry );
   return {
     version: 3,
     generatedAt: new Date().toISOString(),
     source: MARKDOWN_SOURCE,
     cities: buildCities( chunks, cityMetadata ),
+    ...( avoidEntries.length ? { avoidEntries } : {} ),
     chunkCount: chunks.length,
     chunks,
   };
