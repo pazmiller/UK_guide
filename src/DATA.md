@@ -1044,6 +1044,17 @@ PrimaVista
 图片： /contributions/34/1.webp、/contributions/34/2.webp
 
 
+Bath｜Bath（餐厅）
+BathSushi
+条目标识： submission-37
+简介： 周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH
+菜系： Japanese
+推荐原因： 价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱
+推荐菜： shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)
+价位： 20-30£
+地址： 3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3
+营业时间： Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM
+图片： /contributions/37/1.webp
 Bath｜Bath（避雷）
 Sanremo （意大利餐厅）
 条目标识： submission-36

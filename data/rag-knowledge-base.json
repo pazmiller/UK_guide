@@ -288,6 +288,24 @@
           "mustTry": [
             "玛格丽塔披萨"
           ]
+        },
+        {
+          "id": "bath-restaurant-submission-37",
+          "slug": "submission-37",
+          "name": "BathSushi",
+          "cuisine": "Japanese",
+          "shortDescription": "周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH",
+          "description": "周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH",
+          "recommendReason": "价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱",
+          "address": "3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3",
+          "openingHours": "Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+          "priceRange": "20-30£",
+          "images": [
+            "/contributions/37/1.webp"
+          ],
+          "mustTry": [
+            "shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)"
+          ]
         }
       ],
       "cafes": [],
@@ -2680,6 +2698,24 @@
       ]
     },
     {
+      "id": "0138-bath-restaurant-bathsushi",
+      "city": "Bath",
+      "category": "restaurant",
+      "section": "Bath｜Bath（餐厅）",
+      "title": "BathSushi",
+      "content": "城市/地区：Bath\n分类：restaurant\n来源章节：Bath｜Bath（餐厅）\n条目：BathSushi\n简介：周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH\n菜系：Japanese\n推荐原因：价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱\n推荐菜：shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)\n价位：20-30£\n地址：3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3\n营业时间：Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+      "details": {
+        "slug": "submission-37",
+        "address": "3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3",
+        "opening_hours": "Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+        "images": "/contributions/37/1.webp"
+      },
+      "source": "src/DATA.json",
+      "tags": [
+        "Bath",
+        "restaurant",
+        "Bath｜Bath（餐厅）",
+        "BathSushi"
       "id": "0137-bath-avoid-sanremo",
       "city": "Bath",
       "category": "avoid",
