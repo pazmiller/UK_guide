@@ -1,12 +1,14 @@
 import { londonAvoids } from './london/attractions';
 import { londonRestaurantAvoids } from './london/restaurants';
 import { swanseaData } from './swansea';
+import generated from '../src/DATA.json';
 
 export interface AvoidEntry {
   name: string;
   reason: string;
   city: string;
-  type: 'restaurant' | 'attraction';
+  type: 'restaurant' | 'attraction' | 'other';
+  images?: string[];
 }
 
 // London attraction avoids
@@ -31,8 +33,24 @@ const swanseaAvoids: AvoidEntry[] = ( swanseaData.avoids ?? [] ).map( ( a ) => (
   type: swanseaAttractionNames.includes( a.name ) ? 'attraction' as const : 'restaurant' as const,
 } ) );
 
-export const allAvoids: AvoidEntry[] = [
+const legacyAvoids: AvoidEntry[] = [
   ...londonAttractionAvoids,
   ...londonRestAvoids,
   ...swanseaAvoids,
 ];
+
+type GeneratedAvoid = { city: string; name: string; reason: string; category: string; images: string[] };
+
+export function mergeAvoidEntries( legacy: AvoidEntry[], entries: GeneratedAvoid[] ): AvoidEntry[] {
+  const key = ( entry: Pick<AvoidEntry, 'city' | 'name'> ) => [entry.city, entry.name].map( s => s.normalize( 'NFKC' ).trim().toLowerCase() ).join( '\n' );
+  const result = new Map( legacy.map( entry => [key( entry ), entry] ) );
+  for ( const entry of entries ) {
+    const id = key( entry );
+    const type = result.get( id )?.type ?? (/餐厅/.test( entry.category + entry.name ) ? 'restaurant'
+      : /景点/.test( entry.category + entry.name ) ? 'attraction' : 'other');
+    result.set( id, { ...entry, type } );
+  }
+  return [...result.values()];
+}
+
+export const allAvoids = mergeAvoidEntries( legacyAvoids, (generated as { avoidEntries?: GeneratedAvoid[] }).avoidEntries ?? [] );

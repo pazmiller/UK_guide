@@ -10,6 +10,7 @@ import { nottinghamData } from '../data/nottingham';
 import { southamptonData } from '../data/southampton';
 import { swanseaData } from '../data/swansea';
 import { yorkData } from '../data/york';
+import { mergeAvoidEntries } from '../data/avoids';
 import { copenhagenData } from '../data/europa/copenhagen';
 import { icelandData } from '../data/europa/iceland';
 import { kolnData } from '../data/europa/koln';
@@ -61,12 +62,20 @@ test( 'the dynamic registry resolves every existing Other Cities slug', () =>
 
   assert.deepEqual(
     registry.map( city => city.slug ).sort(),
-    [ 'colchester', 'edinburgh', 'glasgow', 'nottingham', 'southampton', 'swansea', 'wiltshire', 'york' ],
+    [...new Set( ['colchester', 'edinburgh', 'glasgow', 'nottingham', 'southampton', 'swansea', 'wiltshire', 'york',
+      ...cities.filter( city => city.country === 'uk' ).map( city => city.slug )] )].sort(),
   );
   assert.equal( registry.find( city => city.slug === 'york' )?.restaurants[ 0 ].id, 'york-restaurant-bettys-cafe-tea-rooms' );
   assert.equal( registry.find( city => city.slug === 'nottingham' )?.restaurants.length, 8 );
   assert.equal( countCityRecommendations( registry.find( city => city.slug === 'nottingham' )! ), 8 );
   assert.equal( countCityRecommendations( registry.find( city => city.slug === 'swansea' )! ), 9 );
+} );
+
+test( 'avoid directory keeps separate cities, merges legacy duplicates and preserves images', () => {
+  const entry = { name: 'Sanremo （意大利餐厅）', city: 'Bath', reason: '投稿原文', category: 'Bath｜Bath（避雷）', images: ['/contributions/36/1.webp'] };
+  const items = mergeAvoidEntries( [{ ...entry, city: 'London', type: 'restaurant' }], [entry, entry, {...entry, city: 'London'}] );
+  assert.equal( items.length, 2 );
+  assert.deepEqual( items.find( item => item.city === 'Bath' ), {...entry, type: 'restaurant'} );
 } );
 
 test( 'the dynamic registry resolves every existing Europa slug', () =>
