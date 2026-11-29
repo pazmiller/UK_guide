@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-11-28T14:25:33.927Z",
+  "generatedAt": "2026-11-29T00:44:46.913Z",
   "source": "src/DATA.md",
   "cities": [
     {
@@ -335,7 +335,7 @@
       ]
     }
   ],
-  "chunkCount": 137,
+  "chunkCount": 138,
   "chunks": [
     {
       "id": "0001-london-restaurant-med-salleh-kopitiam",
@@ -3298,7 +3298,7 @@
       ]
     },
     {
-      "id": "0138-bath-restaurant-bathsushi",
+      "id": "0137-bath-restaurant-bathsushi",
       "city": "Bath",
       "category": "restaurant",
       "section": "Bath｜Bath（餐厅）",
@@ -3322,7 +3322,10 @@
         "restaurant",
         "Bath｜Bath（餐厅）",
         "BathSushi"
-      "id": "0137-bath-avoid-sanremo",
+      ]
+    },
+    {
+      "id": "0138-bath-avoid-sanremo",
       "city": "Bath",
       "category": "avoid",
       "section": "Bath｜Bath（避雷）",
