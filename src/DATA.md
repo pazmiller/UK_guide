@@ -1064,3 +1064,21 @@ Sanremo （意大利餐厅）
 避雷原因： 地点：BA1 5AH
 网站： https://sanremobath.co.uk
 图片： /contributions/36/1.webp
+
+
+Oxford｜Oxford（餐厅）
+城市标识： oxford
+城市描述： Oxford的投稿推荐。
+城市封面： /contributions/38/1.webp
+国家： uk
+导航顺序： 50
+Sichuan Grand
+条目标识： submission-38
+简介： 店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF
+菜系： Chinese
+推荐原因： 第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐
+推荐菜： 夫妻肺片
+价位： 20-30
+地址： The Old School, Gloucester Green, Oxford OX1 2DA, England
+营业时间： Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting
+图片： /contributions/38/1.webp
