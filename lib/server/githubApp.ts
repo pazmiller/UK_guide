@@ -303,7 +303,7 @@ export async function listContributionIssues()
     labels: issue.labels.map( label => typeof label === 'string' ? label : label.name ?? '' ).filter( Boolean ),
     submission: parseSubmissionFromIssue( issue.body ),
     submissionHash: submissionHashFromIssue( issue.body ),
-    publication: issue.labels.some( label => ['status:ready', 'status:manual-ready', 'status:merged', 'status:draft-pr'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
+    publication: issue.labels.some( label => ['status:ready', 'status:manual-ready', 'status:merged', 'status:draft-pr', 'status:failed'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await loadContributionPublication( issue.number, submissionRevision( parseSubmissionFromIssue( issue.body ) ), readProduction ).catch( () => ({ state: 'unknown' as const, prUrl: null, message: '无法核实当前 PR／部署状态，请刷新或到 GitHub 与 Vercel 查看；不会据此标记已上线。' }) ) : null,
     readyPrUrl: issue.labels.some( label => ['status:ready', 'status:manual-ready'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await readyContributionPrUrl( issue.number, submissionRevision( parseSubmissionFromIssue( issue.body ) ) ).catch( error => { describeGitHubReadFailure( error, 'ready-pr', issue.number ); return null; } ) : null,
