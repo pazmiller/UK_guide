@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-11-29T14:53:20.004Z",
+  "generatedAt": "2026-11-30T08:28:11.346Z",
   "source": "src/DATA.json",
   "cities": [
     {
@@ -355,6 +355,37 @@
       "attractions": [],
       "avoids": [],
       "tips": []
+    },
+    {
+      "slug": "bath-ba1-1tp",
+      "name": "Bath BA1 1TP",
+      "nameEn": "Bath BA1 1TP",
+      "description": "Bath BA1 1TP的投稿推荐。",
+      "heroImage": "/globe.svg",
+      "country": "uk",
+      "order": 60,
+      "restaurants": [
+        {
+          "id": "bath-ba1-1tp-restaurant-submission-39",
+          "slug": "submission-39",
+          "name": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
+          "cuisine": "Chinese",
+          "shortDescription": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "description": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "recommendReason": "味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下",
+          "address": "33 Southgate Street, Bath BA1 1TP",
+          "openingHours": "Sun-Sat: 11am - 10:30pm",
+          "priceRange": "20-30",
+          "images": [],
+          "mustTry": [
+            "锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐"
+          ]
+        }
+      ],
+      "cafes": [],
+      "attractions": [],
+      "avoids": [],
+      "tips": []
     }
   ],
   "avoidEntries": [
@@ -368,7 +399,7 @@
       ]
     }
   ],
-  "chunkCount": 139,
+  "chunkCount": 140,
   "chunks": [
     {
       "id": "0001-london-restaurant-med-salleh-kopitiam",
@@ -2785,6 +2816,26 @@
         "restaurant",
         "Oxford｜Oxford（餐厅）",
         "Sichuan Grand"
+      ]
+    },
+    {
+      "id": "0140-bath-ba1-1tp-restaurant-east-meets-west-chinese-restaurant-aurant",
+      "city": "Bath BA1 1TP",
+      "category": "restaurant",
+      "section": "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
+      "title": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
+      "content": "城市/地区：Bath BA1 1TP\n分类：restaurant\n来源章节：Bath BA1 1TP｜Bath BA1 1TP（餐厅）\n条目：鑫烨菜馆（East Meets West Chinese Restaurant)aurant)\n简介：店家支持微信支付 可以微信付款 有中文服务和打包带走选项\n菜系：Chinese\n推荐原因：味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下\n推荐菜：锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐\n价位：20-30\n地址：33 Southgate Street, Bath BA1 1TP\n营业时间：Sun-Sat: 11am - 10:30pm",
+      "details": {
+        "slug": "submission-39",
+        "address": "33 Southgate Street, Bath BA1 1TP",
+        "opening_hours": "Sun-Sat: 11am - 10:30pm"
+      },
+      "source": "src/DATA.json",
+      "tags": [
+        "Bath BA1 1TP",
+        "restaurant",
+        "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
+        "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)"
       ]
     }
   ]

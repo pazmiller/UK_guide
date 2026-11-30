@@ -1082,3 +1082,21 @@ Sichuan Grand
 地址： The Old School, Gloucester Green, Oxford OX1 2DA, England
 营业时间： Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting
 图片： /contributions/38/1.webp
+
+
+Bath BA1 1TP｜Bath BA1 1TP（餐厅）
+城市标识： bath-ba1-1tp
+城市描述： Bath BA1 1TP的投稿推荐。
+城市封面： /globe.svg
+国家： uk
+导航顺序： 60
+鑫烨菜馆（East Meets West Chinese Restaurant)aurant)
+条目标识： submission-39
+简介： 店家支持微信支付 可以微信付款 有中文服务和打包带走选项
+菜系： Chinese
+推荐原因： 味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下
+推荐菜： 锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐
+价位： 20-30
+地址： 33 Southgate Street, Bath BA1 1TP
+营业时间： Sun-Sat: 11am - 10:30pm
+图片： 
