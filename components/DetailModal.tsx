@@ -3,6 +3,7 @@
 import { useEffect, useCallback, useState } from 'react';
 import { Coffee, X, MapPin, ExternalLink, Heart, Navigation } from 'lucide-react';
 import ImageCarousel from './ImageCarousel';
+import RestaurantReviews from './RestaurantReviews';
 import { Restaurant, Attraction } from '@/data/types';
 
 type ModalData =
@@ -231,6 +232,7 @@ export default function DetailModal( { item, onClose, locationHint = 'London UK'
               </a>
             )}
           </div>
+          {isRestaurant && <RestaurantReviews key={d.id} restaurant={encodeURIComponent(locationHint.toLowerCase()) + ':' + d.slug} />}
         </div>
       </div>
     </div>
