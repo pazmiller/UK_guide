@@ -1,80 +1,57 @@
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import ClickableRestaurantGrid from '@/components/ClickableRestaurantGrid';
-import EditorialRibbon from '@/components/EditorialRibbon';
+import CityIndexBoard, { type CityIndexItem } from '@/components/CityIndexBoard';
+import styles from '@/components/CityIndex.module.css';
 import { countCityRecommendations } from '@/data/cityRegistry';
 import { ukRecommendedChains } from '@/data/uk-budget';
 import { getUkCities } from '@/lib/server/cities';
 
-const cities = getUkCities().map( city => ( {
-  name: `${city.name} ${city.nameEn}`,
-  slug: city.slug,
+const cities: CityIndexItem[] = getUkCities().map( ( city, index ) => ( {
+  href: `/othercities/${city.slug}`,
+  marker: String( index + 1 ).padStart( 2, '0' ),
+  name: city.name,
+  nameEn: city.nameEn,
   description: city.description,
   image: city.heroImage,
   count: countCityRecommendations( city ),
 } ) );
+const totalPicks = cities.reduce( ( total, city ) => total + city.count, 0 );
 
-export default function OtherCitiesPage() {
+export default function OtherCitiesPage()
+{
   return (
-    <div className="pt-16 bg-[#FBF8F1]">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-[#FBF8F1] py-14 md:py-20 border-b border-[#1D3557]/10">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-[1fr_0.82fr] gap-10 items-center">
-            <div className="text-center lg:text-left">
-              <h1 className="text-4xl md:text-5xl font-bold text-[#1D3557] mb-4">
-                Other Cities
-              </h1>
-              <p className="text-xl text-[#1D3557]/70 max-w-2xl mx-auto lg:mx-0">
-                探索英国其他城市的美食与生活
-              </p>
-            </div>
-            <div className="relative h-[260px] md:h-[340px] overflow-hidden rounded-lg border border-[#1D3557]/10 bg-white shadow-sm">
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${cities[0].image})` }}
-              />
-              <div className="absolute inset-0 bg-[#1D3557]/10" />
-              <EditorialRibbon className="absolute -bottom-2 left-0 h-20 w-full" />
-            </div>
+    <div className={styles.page}>
+      <section className={styles.intro}>
+        <div className={`${styles.container} ${styles.introGrid}`}>
+          <div>
+            <p className={styles.kicker}>CFFA UK · BEYOND LONDON</p>
+            <h1 className={styles.heading}>其他城市<span lang="en">BEYOND LONDON<span className={styles.redDot}>.</span></span></h1>
+            <p className={styles.lede}>伦敦之外，群员在英国各地吃过、走过、记下来的地方。挑一站，进去看餐厅、景点和当地小贴士。</p>
           </div>
+          <dl className={styles.stats}>
+            <div><dt>座城市 · CITIES</dt><dd>{cities.length}</dd></div>
+            <div><dt>条推荐 · PICKS</dt><dd>{totalPicks}</dd></div>
+          </dl>
         </div>
       </section>
 
-      {/* City Cards */}
-      <section className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-5">
-            {cities.map((city) => (
-              <Link key={city.slug} href={`/othercities/${city.slug}`} className="group">
-                <div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-[#1D3557]/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
-                  <div
-                    className="h-44 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                    style={{ backgroundImage: `url(${city.image})` }}
-                  />
-                  <div className="p-5">
-                    <h3 className="text-2xl font-bold text-[#1D3557] mb-1">{city.name}</h3>
-                    <p className="text-[#1D3557]/60 text-sm mb-3">{city.description}</p>
-                    <span className="inline-flex items-center gap-2 text-[#E63946] font-semibold text-sm group-hover:gap-3 transition-all">
-                      {city.count} 个推荐 <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+      <section className={styles.section} aria-labelledby="departures-heading">
+        <div className={styles.container}>
+          <div className={styles.chapterLine}><span>DEPARTURES FROM LONDON</span><span>{cities.length} DESTINATIONS</span></div>
+          <h2 id="departures-heading" className="sr-only">城市目录</h2>
+          <CityIndexBoard items={cities} countLabel="条" />
         </div>
       </section>
 
-      {/* UK Recommended Chains */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-[#1D3557] mb-2">UK 还不错的快餐</h2>
-          <p className="text-gray-600 mb-8">连锁品控稳定，值得一试</p>
+      <section className={styles.section} aria-labelledby="chains-heading">
+        <div className={styles.container}>
+          <div className={styles.chapterLine}><span>ON THE WAY</span><span>UK CHAINS</span></div>
+          <div className={styles.sectionHead}>
+            <h2 id="chains-heading">路上随便吃：UK 还不错的快餐</h2>
+            <p>连锁品控稳定，哪座城市都找得到。</p>
+          </div>
           <ClickableRestaurantGrid restaurants={ukRecommendedChains} locationHint="UK" variant="editorial" />
         </div>
       </section>
-
     </div>
   );
 }
