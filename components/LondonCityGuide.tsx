@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Landmark } from 'lucide-react';
 import type { ReactNode } from 'react';
 import EatsReceipts from './EatsReceipts';
 import { londonRestaurants } from '@/data/london/restaurants';
@@ -81,6 +81,24 @@ function WalkingIllustration()
   );
 }
 
+/** Fish and chips in a paper tray, in batter gold and chip yellow, for the food jump link. */
+function FishAndChipsIcon()
+{
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="#F2C14E">
+        <rect x="12.2" y="3.6" width="2.1" height="10" rx=".5" transform="rotate(-8 13.2 8.6)" />
+        <rect x="15" y="4.4" width="2.1" height="9.5" rx=".5" />
+        <rect x="17.7" y="5" width="2.1" height="9" rx=".5" transform="rotate(9 18.7 9.5)" />
+      </g>
+      <path fill="#D4892A" d="M2.2 11.6C4 8.4 8.6 7.7 11.4 9.8L14.3 8.1 13.7 11.6 14.4 15 11.4 13.4C8.6 15.6 4 14.9 2.2 11.6Z" />
+      <circle cx="5" cy="11" r=".75" fill="#1D3557" />
+      <path fill="#F3F0E7" d="M2.6 14.2H21.4L19.4 20.6H4.6Z" />
+      <path stroke="#C3323A" strokeWidth="1" d="M3.4 16.4H20.6" />
+    </svg>
+  );
+}
+
 export default function LondonCityGuide( { facts }: { facts: Fact[] } )
 {
   const foodCount = londonRestaurants.length + londonCafes.length;
@@ -88,17 +106,20 @@ export default function LondonCityGuide( { facts }: { facts: Fact[] } )
     <div className={styles.guide}>
       <section className={styles.intro} aria-label="伦敦指南导览">
         <div className={styles.container}>
-          <div className={styles.introGrid}>
-            <div>
-              <p className={styles.kicker}>CFFA UK · THE LONDON EDIT</p>
-              <p className={styles.introText}>群员的伦敦私藏。<br />从一顿好饭，到一整天的闲逛。</p>
-              <p className={styles.introNote}>专门给你</p>
-            </div>
-            <nav className={styles.index} aria-label="伦敦指南目录">
-              <a href="#london-food"><strong>{foodCount}</strong><span>吃喝推荐<small>FOOD &amp; DRINK</small></span><ArrowUpRight aria-hidden="true" /></a>
-              <a href="#london-places"><strong>{londonAttractions.length}</strong><span>值得一逛<small>PLACES TO GO</small></span><ArrowUpRight aria-hidden="true" /></a>
-            </nav>
-          </div>
+          <nav className={styles.index} aria-label="伦敦指南目录">
+            <a href="#london-food">
+              <span className={`${styles.indexIcon} ${styles.indexIconArt}`}><FishAndChipsIcon /></span>
+              <strong>{foodCount}</strong>
+              <span className={styles.indexLabel}><span>吃喝推荐</span><small>FOOD &amp; DRINK</small></span>
+              <ArrowDown className={styles.indexArrow} strokeWidth={2.25} aria-hidden="true" />
+            </a>
+            <a href="#london-places">
+              <span className={`${styles.indexIcon} ${styles.indexIconMuseum}`}><Landmark aria-hidden="true" /></span>
+              <strong>{londonAttractions.length}</strong>
+              <span className={styles.indexLabel}><span>值得一逛</span><small>PLACES TO GO</small></span>
+              <ArrowDown className={styles.indexArrow} strokeWidth={2.25} aria-hidden="true" />
+            </a>
+          </nav>
         </div>
       </section>
 
