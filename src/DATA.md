@@ -1008,9 +1008,9 @@ Anthrocon 2027	July 1-4, 2027	David L. Lawrence Convention Center
 Pittsburgh, PA
 
 
-Middlesbrough｜Middlesbrough（餐厅）
+Middlesbrough｜米德尔斯堡（餐厅）
 城市标识： middlesbrough
-城市描述： Middlesbrough的投稿推荐。
+城市描述： 英格兰东北部蒂斯河畔的工业城市，Teesside 大学所在地，也是本地名菜 Parmo（芝士炸鸡排）的发源地。
 城市封面： /contributions/31/1.webp
 国家： uk
 导航顺序： 30
@@ -1026,9 +1026,9 @@ My Karak Chai
 图片： /contributions/31/1.webp、/contributions/31/2.webp、/contributions/31/3.webp、/contributions/31/4.webp
 
 
-Bath｜Bath（餐厅）
+Bath｜巴斯（餐厅）
 城市标识： bath
-城市描述： Bath的投稿推荐。
+城市描述： 英格兰西南部的温泉古城，整座城市都是世界遗产，罗马浴场和乔治亚式的皇家新月楼最有名。
 城市封面： /contributions/34/1.webp
 国家： uk
 导航顺序： 40
@@ -1044,7 +1044,7 @@ PrimaVista
 图片： /contributions/34/1.webp、/contributions/34/2.webp
 
 
-Bath｜Bath（餐厅）
+Bath｜巴斯（餐厅）
 BathSushi
 条目标识： submission-37
 简介： 周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH
@@ -1055,7 +1055,7 @@ BathSushi
 地址： 3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3
 营业时间： Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM
 图片： /contributions/37/1.webp
-Bath｜Bath（避雷）
+Bath｜巴斯（避雷）
 Sanremo （意大利餐厅）
 条目标识： submission-36
 避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪
@@ -1084,13 +1084,8 @@ Sichuan Grand
 图片： /contributions/38/1.webp
 
 
-Bath BA1 1TP｜Bath BA1 1TP（餐厅）
-城市标识： bath-ba1-1tp
-城市描述： Bath BA1 1TP的投稿推荐。
-城市封面： /globe.svg
-国家： uk
-导航顺序： 60
-鑫烨菜馆（East Meets West Chinese Restaurant)aurant)
+Bath｜巴斯（餐厅）
+鑫烨菜馆（East Meets West Chinese Restaurant）
 条目标识： submission-39
 简介： 店家支持微信支付 可以微信付款 有中文服务和打包带走选项
 菜系： Chinese

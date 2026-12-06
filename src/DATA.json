@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-11-30T08:28:11.186Z",
+  "generatedAt": "2026-12-06T03:47:07.009Z",
   "source": "src/DATA.md",
   "cities": [
     {
@@ -230,9 +230,9 @@
     },
     {
       "slug": "middlesbrough",
-      "name": "Middlesbrough",
+      "name": "米德尔斯堡",
       "nameEn": "Middlesbrough",
-      "description": "Middlesbrough的投稿推荐。",
+      "description": "英格兰东北部蒂斯河畔的工业城市，Teesside 大学所在地，也是本地名菜 Parmo（芝士炸鸡排）的发源地。",
       "heroImage": "/contributions/31/1.webp",
       "country": "uk",
       "order": 30,
@@ -263,9 +263,9 @@
     },
     {
       "slug": "bath",
-      "name": "Bath",
+      "name": "巴斯",
       "nameEn": "Bath",
-      "description": "Bath的投稿推荐。",
+      "description": "英格兰西南部的温泉古城，整座城市都是世界遗产，罗马浴场和乔治亚式的皇家新月楼最有名。",
       "heroImage": "/contributions/34/1.webp",
       "country": "uk",
       "order": 40,
@@ -306,6 +306,22 @@
           "mustTry": [
             "shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)"
           ]
+        },
+        {
+          "id": "bath-restaurant-submission-39",
+          "slug": "submission-39",
+          "name": "鑫烨菜馆（East Meets West Chinese Restaurant）",
+          "cuisine": "Chinese",
+          "shortDescription": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "description": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "recommendReason": "味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下",
+          "address": "33 Southgate Street, Bath BA1 1TP",
+          "openingHours": "Sun-Sat: 11am - 10:30pm",
+          "priceRange": "20-30",
+          "images": [],
+          "mustTry": [
+            "锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐"
+          ]
         }
       ],
       "cafes": [],
@@ -314,7 +330,7 @@
         {
           "name": "Sanremo （意大利餐厅）",
           "reason": "Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n新鲜生蚝4.5镑/个 个头不大且不好吃\n四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n地点：BA1 5AH",
-          "category": "Bath｜Bath（避雷）",
+          "category": "Bath｜巴斯（避雷）",
           "city": "Bath",
           "images": [
             "/contributions/36/1.webp"
@@ -355,44 +371,13 @@
       "attractions": [],
       "avoids": [],
       "tips": []
-    },
-    {
-      "slug": "bath-ba1-1tp",
-      "name": "Bath BA1 1TP",
-      "nameEn": "Bath BA1 1TP",
-      "description": "Bath BA1 1TP的投稿推荐。",
-      "heroImage": "/globe.svg",
-      "country": "uk",
-      "order": 60,
-      "restaurants": [
-        {
-          "id": "bath-ba1-1tp-restaurant-submission-39",
-          "slug": "submission-39",
-          "name": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
-          "cuisine": "Chinese",
-          "shortDescription": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
-          "description": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
-          "recommendReason": "味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下",
-          "address": "33 Southgate Street, Bath BA1 1TP",
-          "openingHours": "Sun-Sat: 11am - 10:30pm",
-          "priceRange": "20-30",
-          "images": [],
-          "mustTry": [
-            "锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐"
-          ]
-        }
-      ],
-      "cafes": [],
-      "attractions": [],
-      "avoids": [],
-      "tips": []
     }
   ],
   "avoidEntries": [
     {
       "name": "Sanremo （意大利餐厅）",
       "reason": "Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n新鲜生蚝4.5镑/个 个头不大且不好吃\n四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n地点：BA1 5AH",
-      "category": "Bath｜Bath（避雷）",
+      "category": "Bath｜巴斯（避雷）",
       "city": "Bath",
       "images": [
         "/contributions/36/1.webp"
@@ -3312,7 +3297,7 @@
       "id": "0135-middlesbrough-restaurant-my-karak-chai",
       "city": "Middlesbrough",
       "category": "restaurant",
-      "section": "Middlesbrough｜Middlesbrough（餐厅）",
+      "section": "Middlesbrough｜米德尔斯堡（餐厅）",
       "title": "My Karak Chai",
       "content": {
         "summary": "香料很足，饭菜味道很香",
@@ -3330,7 +3315,7 @@
       "tags": [
         "Middlesbrough",
         "restaurant",
-        "Middlesbrough｜Middlesbrough（餐厅）",
+        "Middlesbrough｜米德尔斯堡（餐厅）",
         "My Karak Chai"
       ]
     },
@@ -3338,7 +3323,7 @@
       "id": "0136-bath-restaurant-primavista",
       "city": "Bath",
       "category": "restaurant",
-      "section": "Bath｜Bath（餐厅）",
+      "section": "Bath｜巴斯（餐厅）",
       "title": "PrimaVista",
       "content": {
         "summary": "意面感觉有点一般，披萨真的很好吃。Bath BA1 2JN",
@@ -3357,7 +3342,7 @@
       "tags": [
         "Bath",
         "restaurant",
-        "Bath｜Bath（餐厅）",
+        "Bath｜巴斯（餐厅）",
         "PrimaVista"
       ]
     },
@@ -3365,7 +3350,7 @@
       "id": "0137-bath-restaurant-bathsushi",
       "city": "Bath",
       "category": "restaurant",
-      "section": "Bath｜Bath（餐厅）",
+      "section": "Bath｜巴斯（餐厅）",
       "title": "BathSushi",
       "content": {
         "summary": "周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH",
@@ -3384,7 +3369,7 @@
       "tags": [
         "Bath",
         "restaurant",
-        "Bath｜Bath（餐厅）",
+        "Bath｜巴斯（餐厅）",
         "BathSushi"
       ]
     },
@@ -3392,14 +3377,14 @@
       "id": "0138-bath-avoid-sanremo",
       "city": "Bath",
       "category": "avoid",
-      "section": "Bath｜Bath（避雷）",
+      "section": "Bath｜巴斯（避雷）",
       "title": "Sanremo （意大利餐厅）",
-      "content": "城市/地区：Bath\n分类：avoid\n来源章节：Bath｜Bath（避雷）\n条目：Sanremo （意大利餐厅）\n条目标识： submission-36\n避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n避雷原因： 新鲜生蚝4.5镑/个 个头不大且不好吃\n避雷原因： 四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n避雷原因： 地点：BA1 5AH\n网站： https://sanremobath.co.uk\n图片： /contributions/36/1.webp",
+      "content": "城市/地区：Bath\n分类：avoid\n来源章节：Bath｜巴斯（避雷）\n条目：Sanremo （意大利餐厅）\n条目标识： submission-36\n避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n避雷原因： 新鲜生蚝4.5镑/个 个头不大且不好吃\n避雷原因： 四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n避雷原因： 地点：BA1 5AH\n网站： https://sanremobath.co.uk\n图片： /contributions/36/1.webp",
       "source": "src/DATA.md",
       "tags": [
         "Bath",
         "avoid",
-        "Bath｜Bath（避雷）",
+        "Bath｜巴斯（避雷）",
         "Sanremo （意大利餐厅）"
       ]
     },
@@ -3431,11 +3416,11 @@
       ]
     },
     {
-      "id": "0140-bath-ba1-1tp-restaurant-east-meets-west-chinese-restaurant-aurant",
-      "city": "Bath BA1 1TP",
+      "id": "0140-bath-restaurant-east-meets-west-chinese-restaurant",
+      "city": "Bath",
       "category": "restaurant",
-      "section": "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
-      "title": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
+      "section": "Bath｜巴斯（餐厅）",
+      "title": "鑫烨菜馆（East Meets West Chinese Restaurant）",
       "content": {
         "summary": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
         "type_cusine": "Chinese",
@@ -3450,10 +3435,10 @@
       },
       "source": "src/DATA.md",
       "tags": [
-        "Bath BA1 1TP",
+        "Bath",
         "restaurant",
-        "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
-        "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)"
+        "Bath｜巴斯（餐厅）",
+        "鑫烨菜馆（East Meets West Chinese Restaurant）"
       ]
     }
   ]

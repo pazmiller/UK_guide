@@ -20,6 +20,7 @@ type GitHubIssue = {
   html_url: string;
   created_at: string;
   labels: Array<string | { name?: string }>;
+  state?: 'open' | 'closed';
   pull_request?: unknown;
 };
 
@@ -310,6 +311,20 @@ export async function listContributionIssues()
     review: issue.labels.some( label => [ 'status:manual-review', 'status:manual-ready', 'status:failed' ].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await loadManualReview( issue.number ).catch( error => ( { report: null, eligible: false, message: describeGitHubReadFailure( error, 'manual-review', issue.number ), prUrl: null } ) ) : null,
   } ) ) );
+}
+
+export type ContributionStage = 'pending' | 'processing' | 'live' | 'closed';
+
+/** A coarse, contributor-facing stage for one contribution issue. */
+export async function getContributionStage( issueNumber: number ): Promise<ContributionStage>
+{
+  const repository = getContributionRepository();
+  const issue = await githubRequest<GitHubIssue>( `/repos/${repository.owner}/${repository.repo}/issues/${issueNumber}` );
+  const labels = issue.labels.map( label => typeof label === 'string' ? label : label.name ?? '' );
+  if ( labels.includes( 'status:merged' ) ) return 'live';
+  if ( issue.state === 'closed' || labels.includes( 'status:closed' ) ) return 'closed';
+  if ( labels.includes( 'status:submitted' ) ) return 'pending';
+  return 'processing';
 }
 
 export async function replaceStatusLabel( issueNumber: number, status: string, closeIssue = false )
