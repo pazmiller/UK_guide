@@ -3,6 +3,7 @@ import { contributionRequestSchema, contributionSubmissionSchema } from '@/lib/c
 import { createContributionIssue } from '@/lib/server/githubApp';
 import { getContributionEntries } from '@/lib/server/contributionEntries';
 import { validateExistingEdit } from '@/lib/contributions/existing';
+import { memberClientFor } from '@/lib/server/memberSupabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -112,7 +113,20 @@ export async function POST( request: NextRequest )
   } );
   try
   {
-    await createContributionIssue( submission );
+    const issue = await createContributionIssue( submission );
+    const member = memberClientFor( request );
+    if ( member )
+    {
+      // Best effort: the submission already reached the queue even if this record fails.
+      const { error } = await member.from( 'member_contributions' ).insert( {
+        issue_number: issue.number,
+        type: submission.type,
+        intent: submission.intent,
+        name: submission.name,
+        city: submission.city,
+      } );
+      if ( error ) console.warn( '[api/contributions] Could not record member contribution.', error.message );
+    }
     return NextResponse.json( { message: '已进入待审核队列，谢谢你出的一份力！' }, { status: 201 } );
   } catch ( error )
   {

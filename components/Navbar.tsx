@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X, MapPin, Building, Utensils, ChevronDown, ShieldAlert } from 'lucide-react';
+import MemberNavButton from './MemberNavButton';
 
 interface NavbarProps
 {
@@ -448,19 +449,19 @@ export default function Navbar( { citiesSubLinks, europaSubLinks }: NavbarProps 
               </Link>
                 </div>
 
-                {/* Mobile: Home, then the menu button */}
-                <div className="ml-1 flex shrink-0 items-center gap-1 md:hidden">
+                <div className="ml-1 flex shrink-0 items-center gap-1">
                   <Link
                     href="/"
                     onClick={() => setIsOpen( false )}
                     aria-current={pathname === '/' ? 'page' : undefined}
-                    className={`flex h-10 items-center px-2 text-xs font-bold transition-colors ${pathname === '/' ? 'text-black' : 'text-black/75 hover:text-black'}`}
+                    className={`flex h-10 items-center px-2 text-xs font-bold transition-colors md:hidden ${pathname === '/' ? 'text-black' : 'text-black/75 hover:text-black'}`}
                   >
                     Home
                   </Link>
+                  <MemberNavButton />
                   <button
                     onClick={() => setIsOpen( !isOpen )}
-                    className="shrink-0 rounded-full border border-white/50 bg-white/32 p-1.5 text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] transition-colors hover:bg-white/48"
+                    className="shrink-0 rounded-full border border-white/50 bg-white/32 p-1.5 text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] transition-colors hover:bg-white/48 md:hidden"
                     aria-label="Toggle menu"
                     aria-expanded={isOpen}
                   >

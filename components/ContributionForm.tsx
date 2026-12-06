@@ -32,6 +32,7 @@ import
 } from '@/lib/contributions/schema';
 import { getUniversityBySlug, UNIVERSITY_FORM_OPTIONS } from '@/lib/universities/catalog';
 import ExistingContributionEditor from './ExistingContributionEditor';
+import { memberAuthHeader } from '@/lib/memberClient';
 import type { ExistingEdit } from '@/lib/contributions/change-contract';
 
 type ContributionFormState = {
@@ -445,7 +446,7 @@ export default function ContributionForm( { initialType }: { initialType?: Contr
 
       const response = await fetch( '/api/contributions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...await memberAuthHeader() },
         body: JSON.stringify( {
           ...form,
           ...( existingMode && existingEdit ? {

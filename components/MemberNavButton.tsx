@@ -1,0 +1,145 @@
+'use client';
+
+import { useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronDown, LogIn, LogOut, PencilLine, Settings, UserRound } from 'lucide-react';
+import { MEMBER_PANEL_EVENT, members, signInMember, type MemberPanel } from '@/lib/memberClient';
+
+const buttonClass = 'flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/60 text-sm font-semibold text-[#1D3557] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D3557] disabled:opacity-60 lg:px-3';
+// Same row treatment as the London / Other Cities dropdowns in the navbar.
+const menuItem = 'flex w-full items-center gap-3 border-l-2 border-transparent px-5 py-3 text-left text-sm font-medium transition-[background-color,color,padding,border-color] duration-150 hover:border-[#E63946] hover:bg-[#1D3557]/[0.05] hover:pl-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D3557]';
+
+export default function MemberNavButton() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const menuId = useId();
+  const wrapper = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [email, setEmail] = useState<string | null | undefined>(undefined); // undefined = still reading
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!members) return;
+    const { data: { subscription } } = members.auth.onAuthStateChange((_event, session) => {
+      setEmail(session ? session.user.email ?? '' : null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  if (!members) return null;
+  const client = members;
+
+  if (typeof email === 'string') {
+    const onMemberPage = pathname.startsWith('/member');
+    const openPanel = (panel: MemberPanel) => {
+      setOpen(false);
+      // The member page cancels this event when it opens the panel itself; otherwise go there.
+      const handled = !window.dispatchEvent(new CustomEvent(MEMBER_PANEL_EVENT, { detail: panel, cancelable: true }));
+      if (!handled) router.push(`/member?open=${panel}`);
+    };
+
+    return (
+      <div ref={wrapper} className="relative shrink-0">
+        <button
+          ref={trigger}
+          type="button"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-label="我的账户"
+          title="我的账户"
+          onClick={() => setOpen(current => !current)}
+          className={`${buttonClass} ${onMemberPage ? 'bg-[#1D3557] text-white' : 'bg-white/45 hover:bg-white/75'}`}
+        >
+          <UserRound className="size-4" aria-hidden="true" />
+          <span className="hidden lg:inline">我的</span>
+          <ChevronDown className={`hidden size-3.5 transition-transform duration-200 lg:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+        {open && (
+          <div id={menuId} className="absolute right-0 top-full z-50 pt-3">
+            {/* Solid paper rather than the nav's see-through glass: this menu opens over busy page content. */}
+            <div className="w-56 overflow-hidden rounded-[22px] border border-white/80 bg-[#FBFAF4] shadow-[0_18px_56px_rgba(29,53,87,0.18),0_2px_18px_rgba(29,53,87,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
+              <Link
+                href="/member"
+                onClick={() => setOpen(false)}
+                aria-current={pathname === '/member' ? 'page' : undefined}
+                className="block border-b border-black/10 px-5 py-3.5 transition-colors hover:bg-[#1D3557]/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D3557]"
+              >
+                <span className="block text-sm font-bold text-black">我的档案</span>
+                <span className="mt-0.5 block truncate text-xs text-black/60">{email}</span>
+              </Link>
+              <button type="button" className={`${menuItem} text-black/82 hover:text-black`} onClick={() => openPanel('edit')}>
+                <PencilLine className="size-4 shrink-0" aria-hidden="true" />
+                编辑资料
+              </button>
+              <button type="button" className={`${menuItem} text-black/82 hover:text-black`} onClick={() => openPanel('settings')}>
+                <Settings className="size-4 shrink-0" aria-hidden="true" />
+                设置
+              </button>
+              <button
+                type="button"
+                className={`${menuItem} border-t border-t-black/10 text-[#7F1D1D] hover:text-[#E63946]`}
+                onClick={() => { setOpen(false); void client.auth.signOut({ scope: 'local' }); }}
+              >
+                <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                退出登录
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const signedOut = email === null;
+  const label = signedOut ? '用 Google 登录' : '正在读取登录状态';
+  async function handleSignIn() {
+    if (busy || !signedOut) return;
+    setBusy(true);
+    setError('');
+    if (await signInMember()) {
+      setError('暂时无法登录，请重试。');
+      setBusy(false);
+    }
+    // Otherwise the browser is navigating to Google.
+  }
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        disabled={busy || !signedOut}
+        onClick={handleSignIn}
+        className={`${buttonClass} bg-white/45 hover:bg-white/75`}
+      >
+        <LogIn className="size-4" aria-hidden="true" />
+        <span className="hidden lg:inline">登录</span>
+      </button>
+      <p role="status" className={error ? 'absolute right-0 top-full mt-2 w-max max-w-48 rounded-lg bg-white px-3 py-2 text-xs text-[#7F1D1D] shadow-lg' : 'sr-only'}>
+        {error}
+      </p>
+    </div>
+  );
+}

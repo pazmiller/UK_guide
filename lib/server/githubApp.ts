@@ -20,6 +20,7 @@ type GitHubIssue = {
   html_url: string;
   created_at: string;
   labels: Array<string | { name?: string }>;
+  state?: 'open' | 'closed';
   pull_request?: unknown;
 };
 
@@ -303,13 +304,27 @@ export async function listContributionIssues()
     labels: issue.labels.map( label => typeof label === 'string' ? label : label.name ?? '' ).filter( Boolean ),
     submission: parseSubmissionFromIssue( issue.body ),
     submissionHash: submissionHashFromIssue( issue.body ),
-    publication: issue.labels.some( label => ['status:ready', 'status:manual-ready', 'status:merged', 'status:draft-pr'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
+    publication: issue.labels.some( label => ['status:ready', 'status:manual-ready', 'status:merged', 'status:draft-pr', 'status:failed'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await loadContributionPublication( issue.number, submissionRevision( parseSubmissionFromIssue( issue.body ) ), readProduction ).catch( () => ({ state: 'unknown' as const, prUrl: null, message: '无法核实当前 PR／部署状态，请刷新或到 GitHub 与 Vercel 查看；不会据此标记已上线。' }) ) : null,
     readyPrUrl: issue.labels.some( label => ['status:ready', 'status:manual-ready'].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await readyContributionPrUrl( issue.number, submissionRevision( parseSubmissionFromIssue( issue.body ) ) ).catch( error => { describeGitHubReadFailure( error, 'ready-pr', issue.number ); return null; } ) : null,
     review: issue.labels.some( label => [ 'status:manual-review', 'status:manual-ready', 'status:failed' ].includes( typeof label === 'string' ? label : label.name ?? '' ) )
       ? await loadManualReview( issue.number ).catch( error => ( { report: null, eligible: false, message: describeGitHubReadFailure( error, 'manual-review', issue.number ), prUrl: null } ) ) : null,
   } ) ) );
+}
+
+export type ContributionStage = 'pending' | 'processing' | 'live' | 'closed';
+
+/** A coarse, contributor-facing stage for one contribution issue. */
+export async function getContributionStage( issueNumber: number ): Promise<ContributionStage>
+{
+  const repository = getContributionRepository();
+  const issue = await githubRequest<GitHubIssue>( `/repos/${repository.owner}/${repository.repo}/issues/${issueNumber}` );
+  const labels = issue.labels.map( label => typeof label === 'string' ? label : label.name ?? '' );
+  if ( labels.includes( 'status:merged' ) ) return 'live';
+  if ( issue.state === 'closed' || labels.includes( 'status:closed' ) ) return 'closed';
+  if ( labels.includes( 'status:submitted' ) ) return 'pending';
+  return 'processing';
 }
 
 export async function replaceStatusLabel( issueNumber: number, status: string, closeIssue = false )

@@ -22,7 +22,7 @@ const COUNTRY_LABELS: Record<string, string> = {
   Köln: 'Köln Germany',
 };
 
-function getLocationHint(data: CityData): string {
+export function getLocationHint(data: CityData): string {
   if (data.country === 'europa') {
     return COUNTRY_LABELS[data.nameEn] ?? `${data.nameEn}`;
   }
