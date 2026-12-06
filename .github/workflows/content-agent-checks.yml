@@ -26,6 +26,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:generated
+      - name: Reject new city slugs containing digits
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:src/DATA.json > "$RUNNER_TEMP/base-DATA.json"
+          npm run check:city-slugs -- "$RUNNER_TEMP/base-DATA.json"
       - run: npm run eval:rag
       - run: npm run lint
       - run: npx next typegen

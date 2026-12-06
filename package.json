@@ -9,6 +9,7 @@
     "build:data": "node scripts/build-rag-kb.mjs --build-data",
     "build:rag": "node scripts/build-rag-kb.mjs",
     "check:generated": "node scripts/check-generated-data.mjs",
+    "check:city-slugs": "node scripts/check-city-slugs.mjs",
     "eval:rag": "tsx scripts/evaluate-rag.mts",
     "eval:rag-judge": "tsx scripts/evaluate-rag-judge.mts",
     "langsmith:eval-rag": "tsx scripts/evaluate-langsmith-rag.mts",
