@@ -17,6 +17,7 @@ export default function MemberNavButton() {
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [email, setEmail] = useState<string | null | undefined>(undefined); // undefined = still reading
+  const [handle, setHandle] = useState('');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -28,6 +29,17 @@ export default function MemberNavButton() {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  // Read the member ID on sign-in and on every open, so an ID changed on /member shows up here.
+  const signedIn = typeof email === 'string';
+  useEffect(() => {
+    if (!members || !signedIn) return;
+    let current = true;
+    void members.from('member_profiles').select('handle').maybeSingle().then(({ data }) => {
+      if (current) setHandle(data?.handle ?? '');
+    });
+    return () => { current = false; };
+  }, [signedIn, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -85,7 +97,7 @@ export default function MemberNavButton() {
                 aria-current={pathname === '/member' ? 'page' : undefined}
                 className="block border-b border-black/10 px-5 py-3.5 transition-colors hover:bg-[#1D3557]/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D3557]"
               >
-                <span className="block text-sm font-bold text-black">我的档案</span>
+                <span className="block truncate text-sm font-bold text-black">{handle ? `@${handle}` : '我的档案'}</span>
                 <span className="mt-0.5 block truncate text-xs text-black/60">{email}</span>
               </Link>
               <button type="button" className={`${menuItem} text-black/82 hover:text-black`} onClick={() => openPanel('edit')}>
