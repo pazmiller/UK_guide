@@ -1066,7 +1066,7 @@ Sanremo （意大利餐厅）
 图片： /contributions/36/1.webp
 
 
-Oxford｜Oxford（餐厅）
+Oxford｜牛津（餐厅）
 城市标识： oxford
 城市描述： Oxford的投稿推荐。
 城市封面： /contributions/38/1.webp

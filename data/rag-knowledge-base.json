@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-06T03:47:07.133Z",
+  "generatedAt": "2026-12-06T14:38:35.155Z",
   "source": "src/DATA.json",
   "cities": [
     {
@@ -341,7 +341,7 @@
     },
     {
       "slug": "oxford",
-      "name": "Oxford",
+      "name": "牛津",
       "nameEn": "Oxford",
       "description": "Oxford的投稿推荐。",
       "heroImage": "/contributions/38/1.webp",
@@ -2786,9 +2786,9 @@
       "id": "0139-oxford-restaurant-sichuan-grand",
       "city": "Oxford",
       "category": "restaurant",
-      "section": "Oxford｜Oxford（餐厅）",
+      "section": "Oxford｜牛津（餐厅）",
       "title": "Sichuan Grand",
-      "content": "城市/地区：Oxford\n分类：restaurant\n来源章节：Oxford｜Oxford（餐厅）\n条目：Sichuan Grand\n简介：店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF\n菜系：Chinese\n推荐原因：第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐\n推荐菜：夫妻肺片\n价位：20-30\n地址：The Old School, Gloucester Green, Oxford OX1 2DA, England\n营业时间：Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting",
+      "content": "城市/地区：Oxford\n分类：restaurant\n来源章节：Oxford｜牛津（餐厅）\n条目：Sichuan Grand\n简介：店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF\n菜系：Chinese\n推荐原因：第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐\n推荐菜：夫妻肺片\n价位：20-30\n地址：The Old School, Gloucester Green, Oxford OX1 2DA, England\n营业时间：Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting",
       "details": {
         "slug": "submission-38",
         "address": "The Old School, Gloucester Green, Oxford OX1 2DA, England",
@@ -2799,7 +2799,7 @@
       "tags": [
         "Oxford",
         "restaurant",
-        "Oxford｜Oxford（餐厅）",
+        "Oxford｜牛津（餐厅）",
         "Sichuan Grand"
       ]
     },

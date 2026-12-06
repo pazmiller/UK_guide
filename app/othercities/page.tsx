@@ -5,15 +5,19 @@ import { countCityRecommendations } from '@/data/cityRegistry';
 import { ukRecommendedChains } from '@/data/uk-budget';
 import { getUkCities } from '@/lib/server/cities';
 
-const cities: CityIndexItem[] = getUkCities().map( ( city, index ) => ( {
-  href: `/othercities/${city.slug}`,
-  marker: String( index + 1 ).padStart( 2, '0' ),
-  name: city.name,
-  nameEn: city.nameEn,
-  description: city.description,
-  image: city.heroImage,
-  count: countCityRecommendations( city ),
-} ) );
+// Most picks first; cities with the same count keep their registry order.
+const cities: CityIndexItem[] = getUkCities()
+  .map( city => ( { city, count: countCityRecommendations( city ) } ) )
+  .sort( ( a, b ) => b.count - a.count )
+  .map( ( { city, count }, index ) => ( {
+    href: `/othercities/${city.slug}`,
+    marker: String( index + 1 ).padStart( 2, '0' ),
+    name: city.name,
+    nameEn: city.nameEn,
+    description: city.description,
+    image: city.heroImage,
+    count,
+  } ) );
 const totalPicks = cities.reduce( ( total, city ) => total + city.count, 0 );
 
 export default function OtherCitiesPage()
@@ -24,8 +28,8 @@ export default function OtherCitiesPage()
         <div className={`${styles.container} ${styles.introGrid}`}>
           <div>
             <p className={styles.kicker}>CFFA UK · BEYOND LONDON</p>
-            <h1 className={styles.heading}>其他城市<span lang="en">BEYOND LONDON<span className={styles.redDot}>.</span></span></h1>
-            <p className={styles.lede}>伦敦之外，群员在英国各地吃过、走过、记下来的地方。挑一站，进去看餐厅、景点和当地小贴士。</p>
+            <h1 className={styles.heading}><span className={styles.red}>其他英国城市</span><span lang="en">BEYOND LONDON<span className={styles.red}>.</span></span></h1>
+            <p className={styles.lede}>伦敦之外也不全是乡下乡</p>
           </div>
           <dl className={styles.stats}>
             <div><dt>座城市 · CITIES</dt><dd>{cities.length}</dd></div>
