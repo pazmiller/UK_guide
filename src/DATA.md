@@ -1042,3 +1042,61 @@ PrimaVista
 地址： 8-9 Quiet Street, Bath, BA1 2JN
 营业时间： Sun-Thu: 11:30AM-09:30PM; Fri-Sat: 11:30AM-10:00PM
 图片： /contributions/34/1.webp、/contributions/34/2.webp
+
+
+Bath｜Bath（餐厅）
+BathSushi
+条目标识： submission-37
+简介： 周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH
+菜系： Japanese
+推荐原因： 价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱
+推荐菜： shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)
+价位： 20-30£
+地址： 3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3
+营业时间： Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM
+图片： /contributions/37/1.webp
+Bath｜Bath（避雷）
+Sanremo （意大利餐厅）
+条目标识： submission-36
+避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪
+避雷原因： 新鲜生蚝4.5镑/个 个头不大且不好吃
+避雷原因： 四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）
+避雷原因： 地点：BA1 5AH
+网站： https://sanremobath.co.uk
+图片： /contributions/36/1.webp
+
+
+Oxford｜Oxford（餐厅）
+城市标识： oxford
+城市描述： Oxford的投稿推荐。
+城市封面： /contributions/38/1.webp
+国家： uk
+导航顺序： 50
+Sichuan Grand
+条目标识： submission-38
+简介： 店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF
+菜系： Chinese
+推荐原因： 第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐
+推荐菜： 夫妻肺片
+价位： 20-30
+地址： The Old School, Gloucester Green, Oxford OX1 2DA, England
+营业时间： Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting
+图片： /contributions/38/1.webp
+
+
+Bath BA1 1TP｜Bath BA1 1TP（餐厅）
+城市标识： bath-ba1-1tp
+城市描述： Bath BA1 1TP的投稿推荐。
+城市封面： /globe.svg
+国家： uk
+导航顺序： 60
+鑫烨菜馆（East Meets West Chinese Restaurant)aurant)
+条目标识： submission-39
+简介： 店家支持微信支付 可以微信付款 有中文服务和打包带走选项
+菜系： Chinese
+推荐原因： 味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下
+推荐菜： 锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐
+价位： 20-30
+地址： 33 Southgate Street, Bath BA1 1TP
+营业时间： Sun-Sat: 11am - 10:30pm
+图片： 

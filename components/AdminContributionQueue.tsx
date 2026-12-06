@@ -115,8 +115,9 @@ export default function AdminContributionQueue( { issues }: { issues: AdminContr
           const progress = contributionProgress( status, issue.review?.report, issue.publication, issue.review?.eligible );
           const needsFieldApproval = submission && requiresApprovedChange( submission );
           const canStart = submission && !needsFieldApproval && ['status:submitted', 'status:failed'].includes( status );
-          const closed = status === 'status:closed' || status === 'status:merged';
-          const editing = editingIssueNumber === issue.number;
+          const merged = status === 'status:merged' || ['merged', 'live', 'deployment-failed'].includes( issue.publication?.state ?? '' );
+          const closed = status === 'status:closed' || merged;
+          const editing = !closed && editingIssueNumber === issue.number;
 
           return (
             <article key={issue.number} className="border-b border-[#1D3557]/14 py-7">
@@ -125,7 +126,7 @@ export default function AdminContributionQueue( { issues }: { issues: AdminContr
                   <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide">
                     <span className="text-[#E63946]">Submission #{issue.number}</span>
                     {submissionRevision( submission ) > 1 && <span className="text-[#1D3557]/55">第 {submissionRevision( submission )} 版</span>}
-                    <span title={statusLabels[ status ] ?? status} className="border border-[#1D3557]/16 px-2 py-1 text-[#1D3557]/68">{progress.label}</span>
+                    <span title={merged ? progress.next : statusLabels[ status ] ?? status} className="border border-[#1D3557]/16 px-2 py-1 text-[#1D3557]/68">{progress.label}</span>
                     {submission && <span className="text-[#0F766E]">{contributionTypeLabels[ submission.type ]} · {contributionIntentLabels[ submission.intent ]}</span>}
                   </div>
                   <h2 className="mt-3 text-2xl font-black text-[#1D3557]">{submission?.name ?? issue.title}</h2>
@@ -142,8 +143,12 @@ export default function AdminContributionQueue( { issues }: { issues: AdminContr
                     onCancel={() => setEditingIssueNumber( null )}
                     onSaved={message => { setEditingIssueNumber( null ); setSavedMessage( message ); startRefresh( () => router.refresh() ); }}
                   />}
-                  {!busy && submission && needsFieldApproval && ['status:submitted', 'status:failed', 'status:manual-review'].includes( status ) && <ContributionChangeApproval issueNumber={issue.number} submission={submission} />}
-                  {!editing && issue.review && <ContributionScoreReview
+                  {!closed && !busy && submission && needsFieldApproval && ['status:submitted', 'status:failed', 'status:manual-review'].includes( status ) && <ContributionChangeApproval issueNumber={issue.number} submission={submission} />}
+                  {merged && issue.review && <details className="mt-4 text-sm">
+                    <summary className="cursor-pointer font-bold">上次 Agent 运行（历史记录）</summary>
+                    <p className="mt-2 whitespace-pre-wrap break-words">{issue.review.message}</p>
+                  </details>}
+                  {!merged && !editing && issue.review && <ContributionScoreReview
                     review={issue.review}
                     canApprove={status === 'status:manual-review'}
                     showOverride={status === 'status:manual-review' && issue.review.eligible}

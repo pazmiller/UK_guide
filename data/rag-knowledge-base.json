@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-10-23T15:31:43.582Z",
+  "generatedAt": "2026-11-30T08:28:11.346Z",
   "source": "src/DATA.json",
   "cities": [
     {
@@ -288,6 +288,98 @@
           "mustTry": [
             "玛格丽塔披萨"
           ]
+        },
+        {
+          "id": "bath-restaurant-submission-37",
+          "slug": "submission-37",
+          "name": "BathSushi",
+          "cuisine": "Japanese",
+          "shortDescription": "周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH",
+          "description": "周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH",
+          "recommendReason": "价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱",
+          "address": "3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3",
+          "openingHours": "Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+          "priceRange": "20-30£",
+          "images": [
+            "/contributions/37/1.webp"
+          ],
+          "mustTry": [
+            "shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)"
+          ]
+        }
+      ],
+      "cafes": [],
+      "attractions": [],
+      "avoids": [
+        {
+          "name": "Sanremo （意大利餐厅）",
+          "reason": "Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n新鲜生蚝4.5镑/个 个头不大且不好吃\n四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n地点：BA1 5AH",
+          "category": "Bath｜Bath（避雷）",
+          "city": "Bath",
+          "images": [
+            "/contributions/36/1.webp"
+          ]
+        }
+      ],
+      "tips": []
+    },
+    {
+      "slug": "oxford",
+      "name": "Oxford",
+      "nameEn": "Oxford",
+      "description": "Oxford的投稿推荐。",
+      "heroImage": "/contributions/38/1.webp",
+      "country": "uk",
+      "order": 50,
+      "restaurants": [
+        {
+          "id": "oxford-restaurant-submission-38",
+          "slug": "submission-38",
+          "name": "Sichuan Grand",
+          "cuisine": "Chinese",
+          "shortDescription": "店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF",
+          "description": "店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF",
+          "recommendReason": "第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐",
+          "address": "The Old School, Gloucester Green, Oxford OX1 2DA, England",
+          "openingHours": "Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting",
+          "priceRange": "20-30",
+          "images": [
+            "/contributions/38/1.webp"
+          ],
+          "mustTry": [
+            "夫妻肺片"
+          ]
+        }
+      ],
+      "cafes": [],
+      "attractions": [],
+      "avoids": [],
+      "tips": []
+    },
+    {
+      "slug": "bath-ba1-1tp",
+      "name": "Bath BA1 1TP",
+      "nameEn": "Bath BA1 1TP",
+      "description": "Bath BA1 1TP的投稿推荐。",
+      "heroImage": "/globe.svg",
+      "country": "uk",
+      "order": 60,
+      "restaurants": [
+        {
+          "id": "bath-ba1-1tp-restaurant-submission-39",
+          "slug": "submission-39",
+          "name": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
+          "cuisine": "Chinese",
+          "shortDescription": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "description": "店家支持微信支付 可以微信付款 有中文服务和打包带走选项",
+          "recommendReason": "味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下",
+          "address": "33 Southgate Street, Bath BA1 1TP",
+          "openingHours": "Sun-Sat: 11am - 10:30pm",
+          "priceRange": "20-30",
+          "images": [],
+          "mustTry": [
+            "锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐"
+          ]
         }
       ],
       "cafes": [],
@@ -296,7 +388,18 @@
       "tips": []
     }
   ],
-  "chunkCount": 136,
+  "avoidEntries": [
+    {
+      "name": "Sanremo （意大利餐厅）",
+      "reason": "Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n新鲜生蚝4.5镑/个 个头不大且不好吃\n四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n地点：BA1 5AH",
+      "category": "Bath｜Bath（避雷）",
+      "city": "Bath",
+      "images": [
+        "/contributions/36/1.webp"
+      ]
+    }
+  ],
+  "chunkCount": 140,
   "chunks": [
     {
       "id": "0001-london-restaurant-med-salleh-kopitiam",
@@ -2656,6 +2759,83 @@
         "restaurant",
         "Bath｜Bath（餐厅）",
         "PrimaVista"
+      ]
+    },
+    {
+      "id": "0137-bath-restaurant-bathsushi",
+      "city": "Bath",
+      "category": "restaurant",
+      "section": "Bath｜Bath（餐厅）",
+      "title": "BathSushi",
+      "content": "城市/地区：Bath\n分类：restaurant\n来源章节：Bath｜Bath（餐厅）\n条目：BathSushi\n简介：周一店家休息 店面不大且位置不算特别多 距离巴斯市中心步行约15-20分钟 无需预约 咖喱很好吃 吃不完可以让店员帮你打包带走（无打包费 地点：BA2 3EH\n菜系：Japanese\n推荐原因：价格不算特别贵 且食物比较美味 如果你实在找不到吃什么或者不知道吃什么 选这个至少不会错的特别离谱\n推荐菜：shichini squid tentacles（西西里风味鱿鱼须） chicken karaage curry omelet donburi (日式咖喱鸡排蛋盖饭)\n价位：20-30£\n地址：3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3\n营业时间：Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+      "details": {
+        "slug": "submission-37",
+        "address": "3 Victoria Buildings, Lower Bristol Road, Bath, England, United Kingdom, 3",
+        "opening_hours": "Sunday: 12PM-3PM, 5PM-10PM; Monday: Closed; Tuesday-Saturday: 12PM-3PM, 5PM-10PM",
+        "images": "/contributions/37/1.webp"
+      },
+      "source": "src/DATA.json",
+      "tags": [
+        "Bath",
+        "restaurant",
+        "Bath｜Bath（餐厅）",
+        "BathSushi"
+      ]
+    },
+    {
+      "id": "0138-bath-avoid-sanremo",
+      "city": "Bath",
+      "category": "avoid",
+      "section": "Bath｜Bath（避雷）",
+      "title": "Sanremo （意大利餐厅）",
+      "content": "城市/地区：Bath\n分类：avoid\n来源章节：Bath｜Bath（避雷）\n条目：Sanremo （意大利餐厅）\n条目标识： submission-36\n避雷原因： Quattro Stagioni（四季披萨）感觉是厨师把卖盐的给杀了 好悬没把我咸死 虽然店内招牌菜是鲜生蚝 但是真的是无法品尝出美味在哪\n避雷原因： 新鲜生蚝4.5镑/个 个头不大且不好吃\n避雷原因： 四季披萨是真难吃（朝鲜蓟Artichokes 橄榄 olives 真享受不来）\n避雷原因： 地点：BA1 5AH\n网站： https://sanremobath.co.uk\n图片： /contributions/36/1.webp",
+      "source": "src/DATA.json",
+      "tags": [
+        "Bath",
+        "avoid",
+        "Bath｜Bath（避雷）",
+        "Sanremo （意大利餐厅）"
+      ]
+    },
+    {
+      "id": "0139-oxford-restaurant-sichuan-grand",
+      "city": "Oxford",
+      "category": "restaurant",
+      "section": "Oxford｜Oxford（餐厅）",
+      "title": "Sichuan Grand",
+      "content": "城市/地区：Oxford\n分类：restaurant\n来源章节：Oxford｜Oxford（餐厅）\n条目：Sichuan Grand\n简介：店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF\n菜系：Chinese\n推荐原因：第一次吃到正宗的川菜 非常推荐点夫妻肺片这一道餐 但是对于冒烤鸭和烤串的话 我不是特别推荐 感觉味道并没有特别惊艳 扬州炒饭有点湿而且和国内的扬州炒饭差别还是有一些的 所以不是特别推荐\n推荐菜：夫妻肺片\n价位：20-30\n地址：The Old School, Gloucester Green, Oxford OX1 2DA, England\n营业时间：Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting",
+      "details": {
+        "slug": "submission-38",
+        "address": "The Old School, Gloucester Green, Oxford OX1 2DA, England",
+        "opening_hours": "Daily 11:30–22:30 (Tripadvisor/AutoReserve); Hardens lists 11:30–21:30 today, conflicting",
+        "images": "/contributions/38/1.webp"
+      },
+      "source": "src/DATA.json",
+      "tags": [
+        "Oxford",
+        "restaurant",
+        "Oxford｜Oxford（餐厅）",
+        "Sichuan Grand"
+      ]
+    },
+    {
+      "id": "0140-bath-ba1-1tp-restaurant-east-meets-west-chinese-restaurant-aurant",
+      "city": "Bath BA1 1TP",
+      "category": "restaurant",
+      "section": "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
+      "title": "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)",
+      "content": "城市/地区：Bath BA1 1TP\n分类：restaurant\n来源章节：Bath BA1 1TP｜Bath BA1 1TP（餐厅）\n条目：鑫烨菜馆（East Meets West Chinese Restaurant)aurant)\n简介：店家支持微信支付 可以微信付款 有中文服务和打包带走选项\n菜系：Chinese\n推荐原因：味道还不错 店内主打东北菜 四川菜 反正什么都能做两下 味道还说的过去 平均每道菜是18/19镑接近20镑的价格 四个人四个菜四份米饭吃的还挺饱的。 ps:同学说买了他家红烧肉饭 里边的猪肉巨骚 避雷下\n推荐菜：锅包肉 （好吃） 麻辣香锅牛杂 大盘鸡（其实是小盘鸡） 不特别推荐\n价位：20-30\n地址：33 Southgate Street, Bath BA1 1TP\n营业时间：Sun-Sat: 11am - 10:30pm",
+      "details": {
+        "slug": "submission-39",
+        "address": "33 Southgate Street, Bath BA1 1TP",
+        "opening_hours": "Sun-Sat: 11am - 10:30pm"
+      },
+      "source": "src/DATA.json",
+      "tags": [
+        "Bath BA1 1TP",
+        "restaurant",
+        "Bath BA1 1TP｜Bath BA1 1TP（餐厅）",
+        "鑫烨菜馆（East Meets West Chinese Restaurant)aurant)"
       ]
     }
   ]

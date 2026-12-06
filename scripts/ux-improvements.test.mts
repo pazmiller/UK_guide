@@ -49,6 +49,12 @@ test('invalid, empty and oversized calendar input gives an error',async()=>{
 const report: EvaluationReport = {version:1,issueNumber:24,pullRequestNumber:26,headSha:'a'.repeat(40),baseSha:'b'.repeat(40),runId:'123',evaluatedAt:'2026-11-07T00:00:00Z',deterministicPassed:true,sourceRecall:1,dynamicCasePassed:true,judgeScores:[90,90],judgeAverage:90,threshold:95,failures:['Judge average 90.00% is below 95%'],explanation:'Evidence'};
 test('admin distinguishes program failure, AI judgement and unknown evidence',()=>{
   assert.equal(contributionProgress('status:failed').label,'程序处理失败');
+  for (const [state, label] of [
+    ['merged', '已合并 · 上线待核实'], ['live', '网站已上线'], ['deployment-failed', '已合并 · 部署失败'],
+    ['draft', '程序处理失败'], ['unknown', '程序处理失败'],
+  ] as const) {
+    assert.equal(contributionProgress('status:failed', null, {state, prUrl:null, message:'Fixture'}).label, label);
+  }
   assert.match(contributionProgress('status:manual-review',report).label,/AI/);
   assert.match(contributionProgress('status:manual-review',null).label,/证据待核实/);
   assert.match(contributionProgress('status:manual-review',report,null,false).label,/证据待核实/);
