@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-06T03:47:07.009Z",
+  "generatedAt": "2026-12-06T14:38:35.046Z",
   "source": "src/DATA.md",
   "cities": [
     {
@@ -341,7 +341,7 @@
     },
     {
       "slug": "oxford",
-      "name": "Oxford",
+      "name": "牛津",
       "nameEn": "Oxford",
       "description": "Oxford的投稿推荐。",
       "heroImage": "/contributions/38/1.webp",
@@ -3392,7 +3392,7 @@
       "id": "0139-oxford-restaurant-sichuan-grand",
       "city": "Oxford",
       "category": "restaurant",
-      "section": "Oxford｜Oxford（餐厅）",
+      "section": "Oxford｜牛津（餐厅）",
       "title": "Sichuan Grand",
       "content": {
         "summary": "店内装潢不错 餐桌位置也挺多的 有中文菜单和中文服务 辣度还是有一些的 如果你不能吃辣 建议重新考虑是否选择这家店 或者考虑下单不辣的菜肴 邮编：OX1 2DF",
@@ -3411,7 +3411,7 @@
       "tags": [
         "Oxford",
         "restaurant",
-        "Oxford｜Oxford（餐厅）",
+        "Oxford｜牛津（餐厅）",
         "Sichuan Grand"
       ]
     },

@@ -1,0 +1,70 @@
+/* Flat atlas map for the desktop Europa index, in the London guide's paper / ink / red system. */
+.figure {
+  --paper: #f3f0e7;
+  --ink: #1d3557;
+  --red: #c3323a;
+  --land: #e3ded0;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-block: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.map { display: block; width: 100%; height: auto; }
+.graticule { fill: none; stroke: #1d35571f; stroke-width: .6; }
+.land { fill: var(--land); stroke: var(--paper); stroke-width: .8; stroke-linejoin: round; }
+
+/* Destination countries: a quiet ink tint, stronger while its label or pin is hovered. */
+.country { fill: #1d355729; stroke: var(--paper); stroke-width: .8; transition: fill 180ms ease; }
+.country[data-active] { fill: #1d355766; }
+
+.route { fill: none; stroke: #1d355740; stroke-width: .9; stroke-dasharray: 3 4; transition: stroke 180ms ease; }
+.route[data-active] { stroke: var(--red); }
+.leader { fill: none; stroke: var(--ink); stroke-width: .9; transition: stroke 180ms ease, opacity 180ms ease; }
+.leader[data-active] { stroke: var(--red); stroke-width: 1.2; }
+.figure[data-has-active] .leader:not([data-active]) { opacity: .35; }
+
+.origin rect { fill: var(--ink); }
+.origin text { fill: var(--ink); font-family: var(--font-inter), sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .14em; }
+
+.pin { cursor: pointer; }
+.pin circle:last-child { fill: var(--red); stroke: var(--paper); stroke-width: 2; transition: r 180ms ease; }
+.pin[data-active] circle:last-child { r: 7; }
+.pinTarget { fill: transparent; }
+
+/* Labels hang in the left and right margins of the map; widths match INSET / CARD in EuropaMap.tsx. */
+.callouts { margin: 0; padding: 0; list-style: none; }
+.callout { position: absolute; width: 21%; transform: translateY(-50%); }
+.callout[data-side="left"] { left: 1.5%; }
+.callout[data-side="right"] { right: 1.5%; }
+
+.card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.card:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.card[data-active] { border-color: var(--red); }
+
+.thumb { position: relative; width: 56px; aspect-ratio: 1; overflow: hidden; background: #d6d4cb; }
+.thumb img { object-fit: cover; filter: saturate(.85); }
+
+.body { display: flex; flex-direction: column; min-width: 0; }
+.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.titleRow strong { overflow: hidden; font-size: 15px; font-weight: 600; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
+.card[data-active] .titleRow strong { color: var(--red); }
+.count { flex-shrink: 0; color: var(--red); font-family: var(--font-inter), sans-serif; font-size: 18px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.count small { margin-left: 2px; color: var(--ink); font-family: var(--font-noto-sans-sc), sans-serif; font-size: 10px; }
+.en { margin-top: 2px; font-family: var(--font-inter), sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #516076; }
+.note { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 4px; font-size: 12px; line-height: 1.6; color: #516076; }
+
+@media (prefers-reduced-motion: reduce) {
+  .figure *, .figure *::before, .figure *::after { transition: none; }
+}
