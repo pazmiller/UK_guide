@@ -33,6 +33,15 @@
 .stats dd { margin: 0; color: var(--red); font-family: var(--font-inter), sans-serif; font-size: 50px; font-weight: 500; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .stats dt { margin-top: 6px; }
 
+/* Compact intro (Europa desktop), about half the height: the map below is the page. */
+.introCompact { padding-block: 40px 4px; }
+.introCompact .kicker { margin-bottom: 12px; }
+.introCompact .heading { font-size: 20px; }
+.introCompact .heading > span[lang="en"] { margin-top: 6px; font-size: clamp(32px, 3.3vw, 44px); white-space: nowrap; }
+.introCompact .lede { margin-top: 12px; font-size: 14px; }
+.tally { justify-self: end; margin: 0; color: var(--red); font-family: var(--font-inter), sans-serif; font-size: 34px; font-weight: 500; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tally span { margin-left: 4px; color: var(--ink); font-family: var(--font-noto-sans-sc), sans-serif; font-size: 16px; letter-spacing: 0; }
+
 /* Section chrome */
 .section { padding-block: 32px 72px; }
 .chapterLine { display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid currentColor; font-size: 10px; }
