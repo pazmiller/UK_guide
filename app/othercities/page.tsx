@@ -18,8 +18,6 @@ const cities: CityIndexItem[] = getUkCities()
     image: city.heroImage,
     count,
   } ) );
-const totalPicks = cities.reduce( ( total, city ) => total + city.count, 0 );
-
 export default function OtherCitiesPage()
 {
   return (
@@ -31,10 +29,6 @@ export default function OtherCitiesPage()
             <h1 className={styles.heading}><span className={styles.red}>其他英国城市</span><span lang="en">BEYOND LONDON<span className={styles.red}>.</span></span></h1>
             <p className={styles.lede}>伦敦之外也不全是乡下乡</p>
           </div>
-          <dl className={styles.stats}>
-            <div><dt>座城市 · CITIES</dt><dd>{cities.length}</dd></div>
-            <div><dt>条推荐 · PICKS</dt><dd>{totalPicks}</dd></div>
-          </dl>
         </div>
       </section>
 
