@@ -144,7 +144,6 @@ export default function HomeNews( { onSnapshot }: { onSnapshot?: ( snapshot: New
 
         <div id="home-news-stories">
           {!snapshot && status === 'loading' && <p className={styles.notice} role="status">正在获取 BBC 最新新闻…</p>}
-          {status === 'stale' && <p className={styles.notice} role="status">当前显示的是较早的订阅数据，请留意新闻日期或前往 BBC 查看最新情况。</p>}
           {status === 'error' && (
             <div className={styles.notice} role="status">
               <p>{snapshot ? '更新暂时失败，以下保留上次获取的新闻。' : '新闻暂时无法加载，你仍可前往 BBC 查看。'}</p>
