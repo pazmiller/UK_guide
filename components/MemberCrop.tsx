@@ -19,11 +19,11 @@ export function selection(image: ImageBitmap, ratio: number, frame: Frame) {
 }
 
 type Props = {
-  image: ImageBitmap; avatar: boolean; onCancel: () => void;
+  image: ImageBitmap; avatar: boolean; background: boolean; onCancel: () => void;
   onConfirm: (frame: Frame) => Promise<boolean>; busy: boolean; notice: string;
 };
 
-export default function MemberCrop({ image, avatar, onCancel, onConfirm, busy, notice }: Props) {
+export default function MemberCrop({ image, avatar, background, onCancel, onConfirm, busy, notice }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const points = useRef(new Map<number, { x: number; y: number }>());
@@ -74,7 +74,7 @@ export default function MemberCrop({ image, avatar, onCancel, onConfirm, busy, n
   return (
     <dialog ref={dialog} className={styles.dialog} aria-label="调整取景"
       onCancel={e => { e.preventDefault(); if (!busy) onCancel(); }}>
-      <div className={styles.sheetBand}><h2>{avatar ? '裁剪头像' : '调整封面'}<small>{ratio} : 1</small></h2>
+      <div className={styles.sheetBand}><h2>{avatar ? '裁剪头像' : background ? '调整背景图' : '调整图库封面'}<small>{ratio} : 1</small></h2>
         <button type="button" disabled={busy} onClick={() => setFrame(center)}>重置</button>
       </div>
       <div className={styles.cropBody}>
@@ -99,7 +99,7 @@ export default function MemberCrop({ image, avatar, onCancel, onConfirm, busy, n
             onChange={e => move(0, 0, e.target.valueAsNumber / frame.zoom)} />
           <output>{Math.round(frame.zoom * 100)}%</output>
         </label>
-        <p className={styles.hint}>拖动或用方向键移动，双指缩放。{avatar ? '只保存框内部分。' : '封面只显示框内部分，点开可看全图。'}</p>
+        <p className={styles.hint}>拖动或用方向键移动，双指缩放。{avatar ? '只保存框内部分。' : background ? '背景随屏幕裁切，请将主体放在中央。' : '封面只显示框内部分，点开可看全图。'}</p>
         {notice && <p role="alert">{notice}</p>}
         <div className={styles.cropActions}>
           <button type="button" className={styles.textButton} disabled={busy} onClick={onCancel}>取消</button>

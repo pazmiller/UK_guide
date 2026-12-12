@@ -2,14 +2,15 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { Expand, ImagePlus, X } from 'lucide-react';
-import { members } from '@/lib/memberClient';
+import { ChevronLeft, ChevronRight, Expand, ImagePlus, X } from 'lucide-react';
+import { MEMBER_AVATAR_EVENT, members } from '@/lib/memberClient';
 import styles from './MemberWorkspace.module.css';
 import MemberCrop, { center, readFrame, selection, type Frame } from './MemberCrop';
 
 const slots = {
   'member-avatars': { label: '头像', limit: 100_000, edge: 512 },
   'member-art': { label: '设定图', limit: 800_000, edge: 2400 },
+  'member-backgrounds': { label: '背景图', limit: 1_500_000, edge: 3200 },
 };
 type Bucket = keyof typeof slots;
 
@@ -45,32 +46,46 @@ async function compress(bitmap: ImageBitmap, bucket: Bucket, frame: Frame) {
   }
 }
 
-export function useMemberImage(userId: string, bucket: Bucket) {
+type Frames = Record<string, Frame> | undefined | null;
+
+export function useMemberGallery(userId: string) {
+  const [frames, setFrames] = useState<Frames>();
+  useEffect(() => {
+    let active = true;
+    void members!.rpc('member_image_frames').then(({ data, error }) => {
+      if (active) setFrames(error ? null : data);
+    });
+    return () => { active = false; };
+  }, [userId]);
+  const avatar = useMemberImage(userId, frames, 'member-avatars');
+  const background = useMemberImage(userId, frames, 'member-backgrounds');
+  const first = useMemberImage(userId, frames, 'member-art', 1);
+  const second = useMemberImage(userId, frames, 'member-art', 2);
+  const third = useMemberImage(userId, frames, 'member-art', 3);
+  return { avatar, background, art: [first, second, third] };
+}
+
+function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: number) {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState('');
   const [frame, setFrame] = useState(center);
   const [draft, setDraft] = useState<{ image: ImageBitmap; size: number } | null>(null);
   useEffect(() => () => draft?.image.close(), [draft]);
-  const path = userId + '/image.webp';
-  const { label } = slots[bucket];
+  const path = userId + (index && index > 1 ? '/image-' + index + '.webp' : '/image.webp');
+  const label = slots[bucket].label + (index ? ' ' + index : '');
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   useEffect(() => {
+    if (frames === undefined) return;
     let active = true;
     async function load() {
+      if (!frames) throw new Error('图片列表读取失败');
+      const initial = frames[bucket + '/' + path];
+      if (!initial) return;
       const store = members!.storage.from(bucket);
-      if (bucket === 'member-art') {
-        const result = await members!.rpc('member_cover_frame');
-        if (result.error) throw result.error;
-        if (!active || !result.data) return;
-        setFrame(readFrame(result.data));
-      } else {
-        const list = await store.list(userId);
-        if (list.error) throw list.error;
-        if (!active || !list.data.some(item => item.name === 'image.webp')) return;
-      }
+      setFrame(readFrame(initial));
       const result = await store.download(path);
       if (result.error) throw result.error;
       if (active) setUrl(URL.createObjectURL(result.data));
@@ -79,7 +94,7 @@ export function useMemberImage(userId: string, bucket: Bucket) {
       if (active) setNotice(label + '读取失败，请刷新重试。');
     }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [bucket, label, path, userId]);
+  }, [bucket, label, path, frames]);
 
   async function choose(file: File) {
     setBusy(true);
@@ -101,9 +116,12 @@ export function useMemberImage(userId: string, bucket: Bucket) {
       const blob = crop && await compress(draft!.image, bucket, crop);
       const result = blob
         ? await store.upload(path, blob, { upsert: true, cacheControl: '0',
-            metadata: bucket === 'member-art' ? { frame: crop } : undefined })
+            metadata: bucket !== 'member-avatars' ? { frame: crop } : undefined })
         : await store.remove([path]);
       if (result.error) throw new Error(label + '未能保存，请检查连接后重试。');
+      if (bucket === 'member-avatars') {
+        window.dispatchEvent(new CustomEvent(MEMBER_AVATAR_EVENT, { detail: { userId, blob } }));
+      }
       setUrl(blob ? URL.createObjectURL(blob) : '');
       setFrame(crop ?? center);
       setNotice(label + (blob ? '已保存。' + Math.ceil(draft!.size / 1000) + ' KB → ' + Math.ceil(blob.size / 1000) + ' KB' : '已移除。'));
@@ -115,68 +133,105 @@ export function useMemberImage(userId: string, bucket: Bucket) {
       setBusy(false);
     }
   }
-  return { label, url, busy, notice, save, choose, frame, draft, cancel: () => setDraft(null), avatar: bucket === 'member-avatars' };
+  return { label, url, busy, notice, save, choose, frame, draft, cancel: () => setDraft(null), bucket };
 }
 
 type Slot = ReturnType<typeof useMemberImage>;
+type Gallery = ReturnType<typeof useMemberGallery>;
 
-function ImageField({ slot }: { slot: Slot }) {
+function FramedImage({ slot }: { slot: Slot }) {
+  const position = `${slot.frame.x * 100}% ${slot.frame.y * 100}%`;
+  return <Image unoptimized fill src={slot.url} alt="" style={{
+    objectFit: 'cover', objectPosition: position, transformOrigin: position, transform: `scale(${slot.frame.zoom})`,
+  }} />;
+}
+
+export function MemberBackground({ slot }: { slot: Slot }) {
+  return slot.url ? <div className={styles.backdrop} aria-hidden="true"><FramedImage slot={slot} /></div> : null;
+}
+
+function ImageField({ slot, onSaved }: { slot: Slot; onSaved: () => void }) {
   const input = useRef<HTMLInputElement>(null);
-  const { label, url, busy, notice, save } = slot;
+  const { label, url, busy, notice } = slot;
+  async function save(crop: Frame | null) {
+    const success = await slot.save(crop);
+    if (success) onSaved();
+    return success;
+  }
   return (
-    <div className={styles.field}>
-      <span className={styles.fieldName}>{label}</span>
-      <div>
-        {url && <Image unoptimized className={styles.sample} src={url} alt={label + '预览'} width={160} height={96} />}
-        <input hidden ref={input} type="file" aria-label={label} accept="image/jpeg,image/png,image/webp"
-          onChange={event => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) void slot.choose(file);
-          }} />
-        <button type="button" className={styles.action} disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? '处理中…' : (url ? '更换' : '上传') + label}
-        </button>
-        {url && <button type="button" className={styles.textButton} disabled={busy}
-          onClick={() => { if (window.confirm('确定移除' + label + '？')) void save(null); }}>移除{label}</button>}
-        <p role="status" className={styles.status}>{notice}</p>
-        {slot.draft && <MemberCrop image={slot.draft.image} avatar={slot.avatar} busy={busy}
-          notice={notice} onConfirm={save} onCancel={slot.cancel} />}
-      </div>
+    <div className={styles.tile}>
+      <input hidden ref={input} type="file" aria-label={label} accept="image/jpeg,image/png,image/webp"
+        onChange={event => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) void slot.choose(file);
+        }} />
+      <button type="button" className={styles.pick} disabled={busy} onClick={() => input.current?.click()}
+        aria-label={(url ? '更换' : '上传') + label}>
+        {url ? <FramedImage slot={slot} /> : <ImagePlus size={20} aria-hidden />}
+        <span>{busy ? '处理中…' : (url ? '更换' : '') + label}</span>
+      </button>
+      {url && <button type="button" className={styles.remove} disabled={busy} aria-label={'移除' + label}
+        onClick={() => { if (window.confirm('确定移除' + label + '？')) void save(null); }}><X size={16} /></button>}
+      {notice && <p role="status">{notice}</p>}
+      {slot.draft && <MemberCrop image={slot.draft.image} avatar={slot.bucket === 'member-avatars'}
+        background={slot.bucket === 'member-backgrounds'} busy={busy}
+        notice={notice} onConfirm={save} onCancel={slot.cancel} />}
     </div>
   );
 }
 
-export function MemberArt({ avatar, art }: { avatar: Slot; art: Slot }) {
-  const editor = useRef<HTMLDialogElement>(null);
+export function MemberImageFields({ gallery, onSaved }: { gallery: Gallery; onSaved: () => void }) {
+  return (
+    <fieldset className={styles.media}>
+      <legend>个人图片 <small>仅自己可见</small></legend>
+      <div className={styles.tiles}>
+        {[gallery.avatar, gallery.background, ...gallery.art].map(slot =>
+          <ImageField key={slot.label} slot={slot} onSaved={onSaved} />)}
+      </div>
+      <p className={styles.hint}>设定图最多 3 张。JPG、PNG、WebP，每张不超过 12 MB。图片单独保存，取消资料编辑不会撤销已确认的图片更改。</p>
+    </fieldset>
+  );
+}
+
+export function MemberArt({ art }: { art: Slot[] }) {
   const viewer = useRef<HTMLDialogElement>(null);
-  const position = `${art.frame.x * 100}% ${art.frame.y * 100}%`;
+  const [index, setIndex] = useState(0);
+  const startX = useRef<number | null>(null);
+  const photos = art.filter(slot => slot.url);
+  if (!photos.length) return null;
+  const current = index % photos.length;
+  const step = (delta: number) => setIndex((current + delta + photos.length) % photos.length);
   return (
     <>
-      {art.url && (
-        <button type="button" className={styles.cover} onClick={() => viewer.current?.showModal()}>
-          <Image unoptimized fill src={art.url} alt="" style={{ objectPosition: position, transformOrigin: position, transform: `scale(${art.frame.zoom})` }} />
-          <span><Expand size={15} aria-hidden /> 查看完整设定图</span>
-        </button>
-      )}
-      <button type="button" className={styles.artEdit} onClick={() => editor.current?.showModal()}>
-        <ImagePlus size={18} aria-hidden /> 编辑头像与设定图
+      <button type="button" className={styles.stack} aria-label={`浏览设定图，共 ${photos.length} 张`}
+        onClick={() => { setIndex(0); viewer.current?.showModal(); }}>
+        {photos.map((slot, i) => (
+          <span className={styles.cover} key={slot.label} style={{ zIndex: 3 - i }}>
+            <FramedImage slot={slot} />
+            {i === 0 && <span><Expand size={15} aria-hidden /> 设定图 · {photos.length} 张</span>}
+          </span>
+        ))}
       </button>
-      <dialog ref={editor} className={styles.dialog} aria-label="头像与设定图">
-        <div className={styles.sheetBand}>
-          <h2>头像与设定图</h2>
-          <button type="button" className={styles.sheetClose} aria-label="关闭" onClick={() => editor.current?.close()}><X /></button>
+      <dialog ref={viewer} className={styles.viewer} aria-label="完整设定图"
+        onKeyDown={e => {
+          if (e.key === 'ArrowRight') step(1);
+          if (e.key === 'ArrowLeft') step(-1);
+        }}>
+        <div className={styles.tools}>
+          {photos.length > 1 && <button type="button" aria-label="上一张" onClick={() => step(-1)}><ChevronLeft /></button>}
+          <span aria-live="polite">{current + 1} / {photos.length}</span>
+          {photos.length > 1 && <button type="button" aria-label="下一张" onClick={() => step(1)}><ChevronRight /></button>}
+          <button type="button" aria-label="关闭大图" onClick={() => viewer.current?.close()}><X /></button>
         </div>
-        <div className={styles.sheetBody}>
-          <p className={styles.lede}>仅自己可见。选图后可调整取景，确认保存才会替换旧图。</p>
-          <p className={styles.hint}>JPG、PNG 或 WebP，最大 12 MB。上传前自动压缩。</p>
-          <ImageField slot={avatar} />
-          <ImageField slot={art} />
-        </div>
-      </dialog>
-      <dialog ref={viewer} className={styles.viewer} aria-label="完整设定图">
-        <button type="button" className={styles.sheetClose} aria-label="关闭大图" onClick={() => viewer.current?.close()}><X /></button>
-        {art.url && <Image unoptimized src={art.url} alt="我的完整设定图" width={2400} height={2400} />}
+        <Image unoptimized src={photos[current].url} alt="我的完整设定图" width={2400} height={2400}
+          onTouchStart={e => { startX.current = e.touches.length === 1 ? e.touches[0].clientX : null; }}
+          onTouchEnd={e => {
+            if (startX.current === null) return;
+            const dx = e.changedTouches[0].clientX - startX.current;
+            startX.current = null;
+            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+          }} />
       </dialog>
     </>
   );

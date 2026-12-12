@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, PencilLine, X } from 'lucide-react';
+import { ArrowUpRight, Eye, GripVertical, PencilLine, RotateCcw, X } from 'lucide-react';
+import { MemberDirectory, MyLikes } from './MemberDirectory';
 import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
 import styles from './MemberWorkspace.module.css';
-import { MemberArt, useMemberImage } from './MemberArt';
+import { MemberArt, MemberBackground, MemberImageFields, useMemberGallery } from './MemberArt';
 import Image from 'next/image';
 
 export type RestaurantIndex = Record<string, { name: string; place: string; href: string }>;
@@ -16,14 +17,14 @@ type Stage = 'pending' | 'processing' | 'live' | 'closed' | 'unknown';
 type Upload = { issue_number: number; type: string; intent: string; name: string; city: string; created_at: string; stage: Stage };
 type MyReview = { restaurant: string; body: string; rating_steps: number | null; created_at: string };
 type Profile = { handle: string; gender: string; seeking: string; contact_kind: string; contact: string };
-type Tab = 'uploads' | 'reviews';
+type Tab = 'uploads' | 'reviews' | 'directory';
 
 const TYPE_LABELS: Record<string, string> = { restaurant: '餐厅', attraction: '景点', avoid: '避雷', tip: '小贴士', university: '大学' };
 const INTENT_LABELS: Record<string, string> = { add: '新增', update: '修改', closure: '已关门', image: '补图', other: '其他' };
 const STAGE_LABELS: Record<Stage, string> = { pending: '待审核', processing: '整理中', live: '已上线', closed: '未采纳', unknown: '状态待查' };
-const GENDERS = [ [ 'male', '男' ], [ 'female', '女' ], [ 'nonbinary', '非二元' ], [ 'other', '其他' ], [ 'private', '不透露' ] ] as const;
-const SEEKING = [ [ 'yes', '在找' ], [ 'open', '随缘' ], [ 'no', '暂不' ] ] as const;
-const CONTACT_KINDS = [ [ 'wechat', '微信' ], [ 'qq', 'QQ' ], [ 'telegram', 'Telegram' ], [ 'email', '邮箱' ], [ 'other', '其他' ] ] as const;
+const GENDERS = [ [ 'male', '男' ], [ 'female', '女' ], [ 'nonbinary', '非二元' ], [ 'femboi', 'femboi' ], [ 'protogen', 'protogen' ], [ 'other', '其他' ], [ 'private', '不透露' ] ] as const;
+const SEEKING = [ [ 'yes', '在找' ], [ 'open', '随缘' ], [ 'no', '暂不' ], [ 'taken', '已有对象' ] ] as const;
+const CONTACT_KINDS = [ [ 'wechat', '微信' ], [ 'qq', 'QQ' ], [ 'telegram', 'Telegram' ], [ 'discord', 'Discord' ], [ 'email', '邮箱' ], [ 'other', '其他' ] ] as const;
 const EMPTY_PROFILE: Profile = { handle: '', gender: '', seeking: '', contact_kind: 'wechat', contact: '' };
 const STAR_POSITIONS = [ 0, 1, 2, 3, 4 ];
 // Missing table / column: the Supabase migrations have not been run yet. Only surfaced during development.
@@ -124,8 +125,7 @@ function Shell( { children, art }: { children: ReactNode; art?: ReactNode } )
 
 function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: RestaurantIndex } )
 {
-  const avatar = useMemberImage( user.id, 'member-avatars' );
-  const art = useMemberImage( user.id, 'member-art' );
+  const gallery = useMemberGallery( user.id );
   const client = members!;
   const [ tab, setTab ] = useState<Tab>( 'uploads' );
   // undefined = loading, null = failed to load
@@ -196,9 +196,10 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   }, [ openPanel ] );
 
   const memberNo = user.id.slice( 0, 6 ).toUpperCase();
-  const tabs: { id: Tab; count: string; label: string; en: string }[] = [
+  const tabs: { id: Tab; count: ReactNode; label: string; en: string }[] = [
     { id: 'uploads', count: uploads ? String( uploads.length ) : '–', label: '我的投稿', en: 'CONTRIBUTIONS' },
     { id: 'reviews', count: reviews ? String( reviews.length ) : '–', label: '我的评价', en: 'REVIEWS' },
+    { id: 'directory', count: <Eye aria-hidden size="1em" />, label: '偷看别人', en: 'MEMBERS' },
   ];
 
   function moveFocus( event: KeyboardEvent<HTMLButtonElement>, index: number )
@@ -221,12 +222,10 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
             开发提示：Supabase 还缺数据库迁移。请在 SQL Editor 依次执行 <code>002_restaurant_review_ratings.sql</code> 和 <code>003_member_workspace.sql</code>（见 docs/restaurant-reviews.md）。正式环境不会显示这条。
           </p>
         )}
-        <header className={styles.masthead}>
-          <div className={styles.intro}>
-            <Title />
-            <MemberArt avatar={avatar} art={art} />
-          </div>
-          <MemberCard avatar={avatar.url} profile={saved} memberNo={memberNo} onEdit={() => openPanel( 'edit' )} notice={notice} />
+        <header className={gallery.background.url ? `${styles.masthead} ${styles.personal}` : styles.masthead}>
+          <MemberBackground slot={gallery.background} />
+          <h1 className="sr-only">我的档案</h1>
+          <MemberCard userId={user.id} avatar={gallery.avatar.url} profile={saved} memberNo={memberNo} onEdit={() => openPanel( 'edit' )} notice={notice} />
         </header>
 
         <div role="tablist" aria-label="档案分区" className={styles.index}>
@@ -250,12 +249,15 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
 
         <section id={`member-panel-${tab}`} role="tabpanel" aria-labelledby={`member-tab-${tab}`} className={styles.panel}>
           <div className={styles.chapterLine}>
-            <span>{tab === 'uploads' ? '01' : '02'} · {tabs.find( item => item.id === tab )!.en}</span>
+            <span>0{tabs.findIndex( item => item.id === tab ) + 1} · {tabs.find( item => item.id === tab )!.en}</span>
             <span>CFFA UK</span>
           </div>
           {tab === 'uploads' && <Uploads items={uploads} />}
           {tab === 'reviews' && <Reviews items={reviews} restaurants={restaurants} />}
+          {tab === 'directory' && <MemberDirectory userId={user.id} gallery={gallery} restaurants={restaurants}
+            labels={Object.fromEntries([...GENDERS, ...SEEKING])} onEdit={() => openPanel('edit')} handle={saved?.handle} />}
         </section>
+        <MemberArt art={gallery.art} />
       </div>
 
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="member-panel-title">
@@ -263,6 +265,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
         {panel?.kind === 'edit' && ( saved ? (
           <ProfileForm
             key={panel.key}
+            gallery={gallery}
             saved={saved}
             hasRow={hasProfileRow}
             userId={user.id}
@@ -286,8 +289,37 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   );
 }
 
-function MemberCard( { avatar, profile, memberNo, onEdit, notice }: { avatar: string; profile: Profile | null | undefined; memberNo: string; onEdit: () => void; notice: string } )
+function MemberCard( { userId, avatar, profile, memberNo, onEdit, notice }: { userId: string; avatar: string; profile: Profile | null | undefined; memberNo: string; onEdit: () => void; notice: string } )
 {
+  const storageKey = 'member-card:v1:' + userId;
+  const card = useRef<HTMLElement>(null);
+  const drag = useRef<{ id: number; startX: number; startY: number; x: number; y: number; width: number; height: number } | null>(null);
+  const [position, setPosition] = useState(() => {
+    try {
+      const point = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+      if (Number.isFinite(point?.x) && Number.isFinite(point?.y) &&
+        point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
+        return { x: Number(point.x), y: Number(point.y) };
+      }
+    } catch { /* Storage may be disabled. */ }
+    return { x: 0, y: 0 };
+  });
+
+  function place(x: number, y: number, persist = true) {
+    const point = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) };
+    setPosition(point);
+    if (persist) {
+      try { localStorage.setItem(storageKey, JSON.stringify(point)); } catch { /* Session only. */ }
+    }
+  }
+
+  function move(event: React.PointerEvent<HTMLDivElement>, finish: boolean) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    place(start.width ? start.x + (event.clientX - start.startX) / start.width : start.x,
+      start.y + (event.clientY - start.startY) / start.height, finish);
+    if (finish) drag.current = null;
+  }
   const empty = profile && ![ profile.handle, profile.gender, profile.seeking, profile.contact ].some( Boolean );
   const label = ( options: readonly ( readonly [ string, string ] )[], value: string ) => options.find( ( [ id ] ) => id === value )?.[ 1 ];
   const contactKind = profile && label( CONTACT_KINDS, profile.contact_kind );
@@ -298,9 +330,46 @@ function MemberCard( { avatar, profile, memberNo, onEdit, notice }: { avatar: st
   ] as const : [];
 
   return (
-    <aside className={styles.cardWrap} aria-label="会员资料">
+    <aside ref={card} className={styles.cardWrap} aria-label="会员资料"
+      style={{ left: `${position.x * 100}%`, transform: `translate(-${position.x * 100}%, calc(var(--travel) * ${position.y}))` }}>
       <div className={styles.card}>
-        <div className={styles.cardBand}><span>CFFA UK · MEMBER</span><span>No. {memberNo}</span></div>
+        <div className={styles.cardBand}>
+          <div className={styles.grip} tabIndex={0} role="group" aria-label="拖动会员卡，或使用方向键移动，Home 键复位"
+            title="拖动会员卡或使用方向键移动"
+            onPointerDown={event => {
+              if (!event.isPrimary || event.button !== 0 || drag.current) return;
+              const el = card.current!;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, ...position,
+                width: Math.max(0, el.parentElement!.clientWidth - el.offsetWidth),
+                height: parseFloat(getComputedStyle(el).marginBottom) };
+            }}
+            onPointerMove={event => move(event, false)}
+            onPointerUp={event => move(event, true)}
+            onLostPointerCapture={event => {
+              const start = drag.current;
+              if (start?.id === event.pointerId) {
+                drag.current = null;
+                place(start.x, start.y, false);
+              }
+            }}
+            onKeyDown={event => {
+              const { x, y } = position;
+              switch (event.key) {
+                case 'ArrowLeft': place(x - 0.05, y); break;
+                case 'ArrowRight': place(x + 0.05, y); break;
+                case 'ArrowUp': place(x, y - 0.1); break;
+                case 'ArrowDown': place(x, y + 0.1); break;
+                case 'Home': place(0, 0); break;
+                default: return;
+              }
+              event.preventDefault();
+            }}>
+            <GripVertical size={17} aria-hidden /><span>CFFA UK · MEMBER</span><span>No. {memberNo}</span>
+          </div>
+          <button type="button" className={styles.resetCard} aria-label="恢复会员卡默认位置" title="恢复默认位置"
+            onClick={() => place(0, 0)}><RotateCcw size={15} aria-hidden /></button>
+        </div>
         <div className={styles.cardBody}>
           {avatar ? <Image unoptimized src={avatar} alt="我的头像" width={96} height={96} className={styles.avatar} /> :
           <svg viewBox="0 0 96 112" className={styles.cardPortrait} aria-hidden="true" focusable="false">
@@ -331,7 +400,7 @@ function MemberCard( { avatar, profile, memberNo, onEdit, notice }: { avatar: st
             )}
           </div>
         </div>
-        <p className={styles.cardFoot}>PRIVATE · VISIBLE ONLY TO YOU</p>
+        <p className={styles.cardFoot}><MyLikes /> MY CARD</p>
         <button type="button" className={styles.cardStamp} onClick={onEdit} disabled={!profile} aria-label={empty ? '填写会员资料' : '编辑会员资料'}>
           <PencilLine aria-hidden="true" />
           <span>{empty ? '填写' : '编辑'}</span>
@@ -442,7 +511,8 @@ function Choice( { name, legend, en, options, value, onChange }: {
   );
 }
 
-function ProfileForm( { saved, hasRow, userId, onSaved, onClose }: {
+function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
+  gallery: ReturnType<typeof useMemberGallery>;
   saved: Profile; hasRow: boolean; userId: string; onSaved: ( profile: Profile ) => void; onClose: () => void;
 } )
 {
@@ -450,13 +520,16 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose }: {
   const [ draft, setDraft ] = useState( saved );
   const [ busy, setBusy ] = useState( false );
   const [ notice, setNotice ] = useState( '' );
-  const dirty = JSON.stringify( draft ) !== JSON.stringify( saved );
+  const [ imagesSaved, setImagesSaved ] = useState( false );
+  const profileChanged = JSON.stringify( draft ) !== JSON.stringify( saved );
+  const canSave = !busy && ( profileChanged || imagesSaved );
   const update = ( patch: Partial<Profile> ) => { setDraft( current => ( { ...current, ...patch } ) ); setNotice( '' ); };
 
   async function save( event: FormEvent )
   {
     event.preventDefault();
-    if ( busy || !dirty ) return;
+    if ( !canSave ) return;
+    if ( !profileChanged ) return onClose();
     setBusy( true );
     const profile = { ...draft, handle: draft.handle.trim(), contact: draft.contact.trim() };
     const row = {
@@ -482,6 +555,7 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose }: {
       <SheetBand title="编辑会员资料" en="EDIT PROFILE" onClose={onClose} />
 
       <div className={styles.sheetBody}>
+        <MemberImageFields gallery={gallery} onSaved={() => setImagesSaved( true )} />
         <div className={styles.field}>
           <label htmlFor="member-handle" className={styles.fieldName}>用户 ID<small>HANDLE</small></label>
           <div>
@@ -520,10 +594,10 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose }: {
       </div>
 
       <div className={styles.formFoot}>
-        <p className={styles.privacy}>这些资料目前只保存在你的账户里，其他会员看不到。</p>
+        <p className={styles.privacy}>「偷看别人」中已分享的资料字段会同步更新。联系方式始终仅自己可见。</p>
         <p role="status" className={styles.status}>{notice}</p>
         <button type="button" className={styles.textButton} onClick={onClose}>取消</button>
-        <button type="submit" className={styles.action} disabled={busy || !dirty}>{busy ? '保存中…' : '保存'}</button>
+        <button type="submit" className={styles.action} disabled={!canSave}>{busy ? '保存中…' : '保存'}</button>
       </div>
     </form>
   );
@@ -546,7 +620,7 @@ function Settings( { user, memberNo, onClose }: { user: User; memberNo: string; 
   const rows = [
     [ '登录账号', 'ACCOUNT', <>{user.email}<span className={styles.hint}>通过 Google 登录</span></> ],
     [ '会员编号', 'MEMBER NO.', `No. ${memberNo}` ],
-    [ '资料可见范围', 'VISIBILITY', <>仅自己可见<span className={styles.hint}>目前会员资料不会展示给其他人。</span></> ],
+    [ '资料可见范围', 'VISIBILITY', <>默认仅自己可见<span className={styles.hint}>在「偷看别人 → 我的展示卡」管理对会员可见的内容。</span></> ],
   ] as const;
 
   async function signOutEverywhere()

@@ -26,3 +26,4 @@ export async function memberAuthHeader(): Promise<Record<string, string>> {
 /** Panels on /member that the navbar menu can open: via `?open=` when navigating there, or this event when already on the page. */
 export type MemberPanel = 'edit' | 'settings';
 export const MEMBER_PANEL_EVENT = 'member:open-panel';
+export const MEMBER_AVATAR_EVENT = 'member:avatar-changed';
