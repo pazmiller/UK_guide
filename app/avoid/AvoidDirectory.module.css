@@ -1,0 +1,63 @@
+.page {
+  --ink: #1d3557;
+  --brick: #a33138;
+  background: #f3f0e7;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 100px 0 52px;
+}
+.sheet { width: min(calc(100% - 56px), 910px); margin: auto; }
+.running, .kicker, .meta { font-size: 11px; font-weight: 600; letter-spacing: .09em; }
+.running { display: flex; justify-content: space-between; border-top: 2px solid var(--ink); padding: 7px 0; color: #465973; }
+.hero { display: flex; justify-content: space-between; align-items: center; min-height: 106px; padding-left: 17px; border-block: 1px solid #a9aea6; background: #eae8da; }
+.hero::after { content: ''; align-self: stretch; width: 40%; border-left: 1px solid #adb2a8; background: url('./field-map.svg') center / cover; }
+.hero h1 { font-size: 42px; font-weight: 800; line-height: 1.15; letter-spacing: -.055em; }
+.tools, .tabs, .tabs button, .kind, .meta { display: flex; align-items: center; }
+.tools { gap: 8px; flex-wrap: wrap; margin: 9px 0 16px; border-bottom: 1px solid #939b99; }
+.tabs { gap: 2px; }
+.tabs button { position: relative; isolation: isolate; gap: 6px; padding: 0 12px 3px; min-height: 44px; font-size: 14px; font-weight: 650; cursor: pointer; }
+.page [data-kind="restaurant"] { --category: var(--brick); }
+.page [data-kind="other"] { --category: #50595d; }
+.tabs button, .kind, .card h2 { color: var(--category, var(--ink)); }
+.tabs button[aria-pressed="true"] { color: white; }
+.tabs button[aria-pressed="true"]::before {
+  content: ''; position: absolute; z-index: -1; inset: 2px 0 0; background: var(--category, var(--ink));
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 90%,0 100%);
+}
+.tabs button[data-kind="all"]::before { background: #c3323a; }
+.select { display: inline-flex; align-items: center; position: relative; max-width: 100%; }
+.select select { appearance: none; color: inherit; cursor: pointer; font-size: 14px; min-height: 44px; padding: 0 22px 0 6px; background: transparent; }
+.select svg { position: absolute; right: 3px; pointer-events: none; }
+.count { margin-left: auto; white-space: nowrap; color: #526173; font-size: 12px; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 20px; align-items: start; }
+.card { display: flow-root; min-width: 0; border: 1px solid #acb2a8; background: #f8f7ed; padding: 16px 17px; }
+.meta { gap: 8px; padding-bottom: 8px; border-bottom: 1px dashed #a8b0a6; color: #526173; }
+.number { display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 10px/1 monospace; }
+.kind { gap: 4px; }
+.city { margin-left: auto; overflow-wrap: anywhere; text-align: right; text-transform: uppercase; }
+.card h2 { font-size: 21px; line-height: 1.28; letter-spacing: -.025em; font-weight: 680; margin: 10px 0 7px; overflow-wrap: anywhere; }
+.card p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; font-size: 14px; }
+.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.photos:has(> :only-child) { float: right; margin: 2px 0 8px 10px; transform: rotate(2deg); }
+.photos img { width: 82px; height: 68px; object-fit: cover; border: 3px solid white; }
+.empty { padding: 44px 12px; text-align: center; }
+.note { font-size: 12px; color: #526173; line-height: 1.7; margin-top: 36px; }
+.sheet :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .changed { animation: filter-change 150ms ease-out; }
+  @keyframes filter-change { from { opacity: .78; } to { opacity: 1; } }
+}
+@media (max-width: 880px) {
+  .sheet { max-width: 600px; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .page { padding-top: 88px; }
+  .sheet { width: calc(100% - clamp(32px,15vw,58px)); max-width: 420px; }
+  .hero { min-height: 86px; padding-left: 12px; }
+  .hero h1 { font-size: 33px; }
+  .running, .kicker { font-size: 9px; }
+  .grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .tools { gap: 0 3px; }
+  .tabs button { padding-inline: 5px; gap: 3px; }
+}

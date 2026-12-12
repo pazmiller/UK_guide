@@ -5,7 +5,7 @@ export const edinburghData: CityData = {
   nameEn: 'Edinburgh',
   slug: 'edinburgh',
   description: '苏格兰首都，城堡之城。',
-  heroImage: 'https://images.unsplash.com/photo-1501699169021-3759ee435d66?w=1920&q=80',
+  heroImage: '/locations/edinburgh.png',
   country: 'uk',
   restaurants: [
     {

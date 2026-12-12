@@ -38,6 +38,37 @@
 .cardBand { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; color: var(--card); background: var(--red); font-size: 11px; }
 .cardBody { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; padding: 20px 20px 6px; }
 .cardPortrait { display: block; width: 96px; height: 112px; }
+.avatar { width: 100%; height: auto; aspect-ratio: 1; background: var(--paper); }
+.cover {
+  display: block; position: relative; margin-top: 22px; aspect-ratio: 2 / 1;
+  overflow: hidden; box-sizing: content-box; width: calc(100% - 10px);
+  border: 5px solid var(--card); box-shadow: 0 0 0 1px var(--rule); cursor: zoom-in;
+}
+.cover img { object-fit: cover; }
+.cropBody { padding: 20px; }
+.cropWindow { position: relative; max-width: min(100%, 48dvh); margin: auto; background: var(--card); }
+.cropWindow canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.cropWindow canvas:active { cursor: grabbing; }
+.cropWindow canvas:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.cropWindow::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #ffffff70 1px, transparent 1px) 0 0 / 33.333% 100%,
+    linear-gradient(#ffffff70 1px, transparent 1px) 0 0 / 100% 33.333%;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.zoom, .cropActions { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 14px; }
+.zoom input { flex: 1; min-width: 0; height: 44px; accent-color: var(--red); }
+.zoom output { font: 600 14px monospace; }
+.cropActions { justify-content: flex-end; }
+.cover span, .artEdit { display: inline-flex; align-items: center; gap: 8px; }
+.cover span { position: absolute; right: 0; bottom: 0; background: var(--ink); color: var(--card); padding: 8px 12px; font-size: 12px; }
+.artEdit { margin-top: 12px; min-height: 44px; border-bottom: 1px solid var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.artEdit svg { color: var(--red); }
+.sample { width: auto; max-height: 96px; margin-bottom: 12px; }
+.viewer { margin: auto; width: min(94vw, 1600px); max-height: 96dvh; padding: 8px; background: var(--ink); color: var(--card); }
+.viewer::backdrop { background: rgb(10 22 40 / 88%); }
+.viewer button { margin: 0 0 8px auto; }
+.viewer img { width: 100%; height: auto; max-height: calc(96dvh - 60px); object-fit: contain; }
 .cardInfo { min-width: 0; }
 .cardHandle { margin: 0 0 10px; font-family: var(--font-inter), sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
 .cardRows { margin: 0; }

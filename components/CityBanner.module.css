@@ -1,0 +1,77 @@
+.banner {
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(.5rem, 1.6vw, 1.5rem) clamp(.5rem, 2vw, 2rem) 0;
+  color: #1d3557;
+}
+
+.frame {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4rem;
+  min-height: clamp(17rem, 44vw, 35rem);
+  overflow: hidden;
+  background: #17283b;
+  color: #fffaf0;
+}
+
+.photo, .shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.photo { background: center / cover no-repeat; }
+.shade {
+  background: linear-gradient(to top, rgb(9 20 32 / 91%), rgb(9 20 32 / 32%) 24%, transparent 50%);
+}
+
+.back {
+  position: relative;
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin: .75rem;
+  padding-inline: 1rem;
+  background: #17283b;
+  color: white;
+  font: 600 .8rem/1.25 ui-monospace, monospace;
+}
+.back:hover { text-decoration: underline; text-underline-offset: .2em; }
+.back:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.title {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25em .4em;
+  max-width: 100%;
+  padding: 0 clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 2.75rem);
+  font-size: clamp(2.35rem, 5.1vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.07;
+  overflow-wrap: anywhere;
+}
+.placeName {
+  font: italic 400 .78em/1.05 Georgia, 'Times New Roman', serif;
+}
+.caption {
+  padding: 1rem clamp(.75rem, 2vw, 2rem);
+  border-bottom: 1px solid #1d355733;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.caption p { max-width: 65ch; }
+
+@media (max-width: 40rem) {
+  .frame { min-height: clamp(17rem, 68vw, 26rem); }
+  .title { flex-direction: column; }
+  .placeName { font-size: .7em; }
+}

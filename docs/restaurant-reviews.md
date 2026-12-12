@@ -31,6 +31,17 @@ Signed-in members open `/member` from the account button in the navbar. It shows
 their contributions (with the review stage read from the GitHub issue), their
 restaurant reviews, and a private profile (handle, gender, seeking, contact).
 
+Before deploying the member artwork UI, run `supabase/migrations/004_member_art.sql`
+once in Supabase SQL Editor after migration 003. It expands the handle constraint
+without changing the unique index and creates two private WebP buckets. Keep them
+private and check for any other broad policies on storage.objects. Each authenticated
+account uses only its own `<user-id>/image.webp` in each bucket. No service key is needed.
+Then run `supabase/migrations/005_member_cover_frame.sql` to read the authenticated
+member's cover framing from Storage object metadata. Old covers default to centered.
+Verify with two accounts: A can replace its images and see them after reload;
+B must not be able to read, replace or delete A's objects. Remove stored images
+before deleting a member's Auth account.
+
 1. Run `supabase/migrations/003_member_workspace.sql` once after 001 and 002.
 2. Profiles are readable only by their owner. Nothing on the site shows them to
    other members yet; doing so needs a new read policy and a consent setting.

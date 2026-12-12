@@ -4,7 +4,8 @@ import RestaurantFilteredGrid from './RestaurantFilteredGrid';
 import ClickableAttractionGrid from './ClickableAttractionGrid';
 import AvoidSection from './AvoidSection';
 import TipsSection from './TipsSection';
-import EditorialRibbon from './EditorialRibbon';
+import CityAsciiPoster from './CityAsciiPoster';
+import styles from './CityBanner.module.css';
 import { CityData } from '@/data/types';
 
 interface CityPageProps {
@@ -22,6 +23,13 @@ const COUNTRY_LABELS: Record<string, string> = {
   Köln: 'Köln Germany',
 };
 
+// Newly submitted destinations keep their photo until their clip is exported.
+const POSTER_SLUGS = {
+  uk: new Set(['bath', 'colchester', 'edinburgh', 'glasgow', 'middlesbrough', 'nottingham',
+    'oxford', 'southampton', 'swansea', 'wiltshire', 'york']),
+  europa: new Set(['copenhagen', 'iceland', 'koln', 'paris', 'poland', 'stockholm']),
+};
+
 export function getLocationHint(data: CityData): string {
   if (data.country === 'europa') {
     return COUNTRY_LABELS[data.nameEn] ?? `${data.nameEn}`;
@@ -32,38 +40,31 @@ export function getLocationHint(data: CityData): string {
 
 export default function CityPage({ data, backLink, backLabel }: CityPageProps) {
   const locationHint = getLocationHint(data);
+  const posterBase = POSTER_SLUGS[data.country].has(data.slug) ? `/locations/${data.slug}` : null;
   return (
     <div className="pt-16 bg-[#FBF8F1]">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-[#FBF8F1] py-14 md:py-20 border-b border-[#1D3557]/10">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-[1fr_0.82fr] gap-10 items-center">
-            <div className="text-center lg:text-left">
-              <div className="mb-4">
-                <Link
-                  href={backLink}
-                  className="inline-flex items-center gap-2 text-[#1D3557]/55 hover:text-[#1D3557] text-sm transition-colors"
-                >
-                  <ArrowLeft className="w-4 h-4" /> {backLabel}
-                </Link>
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-[#1D3557] mb-4">
-                {data.name} <span className="text-[#1D3557]/55 text-2xl md:text-3xl">{data.nameEn}</span>
-              </h1>
-              <p className="text-lg text-[#1D3557]/70 max-w-2xl mx-auto lg:mx-0">
-                {data.description}
-              </p>
-            </div>
-            <div className="relative h-[260px] md:h-[340px] overflow-hidden rounded-lg border border-[#1D3557]/10 bg-white shadow-sm">
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${data.heroImage})` }}
-              />
-              <div className="absolute inset-0 bg-[#1D3557]/10" />
-              <EditorialRibbon className="absolute -bottom-2 left-0 h-20 w-full" />
-            </div>
-          </div>
+      <section className={styles.banner} aria-labelledby="city-title">
+        <div className={styles.frame}>
+          <div className={styles.photo}
+            style={{ backgroundImage: `url(${posterBase ? posterBase + '-poster.webp' : data.heroImage})` }}
+          />
+          {posterBase && <CityAsciiPoster key={posterBase} src={`${posterBase}-ascii.mp4`}
+            desktopSrc={`${posterBase}-hd-ascii.mp4`}
+            name={data.name} />}
+          <div className={styles.shade} />
+          <Link href={backLink} className={styles.back}>
+            <ArrowLeft size={16} aria-hidden /> {backLabel}
+          </Link>
+          <h1 id="city-title" className={styles.title}>
+            <span>{data.name}</span>{' '}
+            <span className={styles.placeName}>{data.nameEn}</span>
+          </h1>
         </div>
+        {data.description && (
+          <div className={styles.caption}>
+            <p>{data.description}</p>
+          </div>
+        )}
       </section>
 
       {/* Restaurants */}

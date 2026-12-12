@@ -7,6 +7,8 @@ import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
 import styles from './MemberWorkspace.module.css';
+import { MemberArt, useMemberImage } from './MemberArt';
+import Image from 'next/image';
 
 export type RestaurantIndex = Record<string, { name: string; place: string; href: string }>;
 
@@ -122,6 +124,8 @@ function Shell( { children, art }: { children: ReactNode; art?: ReactNode } )
 
 function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: RestaurantIndex } )
 {
+  const avatar = useMemberImage( user.id, 'member-avatars' );
+  const art = useMemberImage( user.id, 'member-art' );
   const client = members!;
   const [ tab, setTab ] = useState<Tab>( 'uploads' );
   // undefined = loading, null = failed to load
@@ -218,8 +222,11 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
           </p>
         )}
         <header className={styles.masthead}>
-          <Title />
-          <MemberCard profile={saved} memberNo={memberNo} onEdit={() => openPanel( 'edit' )} notice={notice} />
+          <div className={styles.intro}>
+            <Title />
+            <MemberArt avatar={avatar} art={art} />
+          </div>
+          <MemberCard avatar={avatar.url} profile={saved} memberNo={memberNo} onEdit={() => openPanel( 'edit' )} notice={notice} />
         </header>
 
         <div role="tablist" aria-label="档案分区" className={styles.index}>
@@ -279,7 +286,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   );
 }
 
-function MemberCard( { profile, memberNo, onEdit, notice }: { profile: Profile | null | undefined; memberNo: string; onEdit: () => void; notice: string } )
+function MemberCard( { avatar, profile, memberNo, onEdit, notice }: { avatar: string; profile: Profile | null | undefined; memberNo: string; onEdit: () => void; notice: string } )
 {
   const empty = profile && ![ profile.handle, profile.gender, profile.seeking, profile.contact ].some( Boolean );
   const label = ( options: readonly ( readonly [ string, string ] )[], value: string ) => options.find( ( [ id ] ) => id === value )?.[ 1 ];
@@ -295,6 +302,7 @@ function MemberCard( { profile, memberNo, onEdit, notice }: { profile: Profile |
       <div className={styles.card}>
         <div className={styles.cardBand}><span>CFFA UK · MEMBER</span><span>No. {memberNo}</span></div>
         <div className={styles.cardBody}>
+          {avatar ? <Image unoptimized src={avatar} alt="我的头像" width={96} height={96} className={styles.avatar} /> :
           <svg viewBox="0 0 96 112" className={styles.cardPortrait} aria-hidden="true" focusable="false">
             <rect width="96" height="112" fill="#1D3557" />
             <path d="M22 64L17 24L38 46H58L79 24L74 64Z" fill="#F4A261" />
@@ -302,7 +310,7 @@ function MemberCard( { profile, memberNo, onEdit, notice }: { profile: Profile |
             <path d="M10 112Q48 74 86 112Z" fill="#F4A261" />
             <circle cx="38" cy="66" r="3" fill="#1D3557" />
             <circle cx="58" cy="66" r="3" fill="#1D3557" />
-          </svg>
+          </svg>}
           <div className={styles.cardInfo}>
             {profile === undefined && <p role="status" className={styles.cardMuted}>正在读取资料…</p>}
             {profile === null && <p role="alert" className={styles.cardMuted}>资料暂时读不到，请稍后刷新。</p>}
@@ -483,14 +491,14 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose }: {
                 id="member-handle"
                 value={draft.handle}
                 onChange={event => update( { handle: event.target.value } )}
-                pattern="[A-Za-z0-9_]{3,20}"
+                pattern="[A-Za-z0-9_㐀-䶿一-鿿]{2,20}"
                 maxLength={20}
                 autoComplete="username"
                 spellCheck={false}
                 aria-describedby="member-handle-hint"
               />
             </span>
-            <p id="member-handle-hint" className={styles.hint}>3–20 位英文字母、数字或下划线，不区分大小写，不能与他人重复。</p>
+            <p id="member-handle-hint" className={styles.hint}>2–20 个汉字、英文字母、数字或下划线，英文不区分大小写，不能与他人重复。</p>
           </div>
         </div>
 
