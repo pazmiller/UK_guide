@@ -2,13 +2,50 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, LogIn, LogOut, PencilLine, Settings, UserRound } from 'lucide-react';
-import { MEMBER_PANEL_EVENT, members, signInMember, type MemberPanel } from '@/lib/memberClient';
+import { MEMBER_AVATAR_EVENT, MEMBER_PANEL_EVENT, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 
 const buttonClass = 'flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/60 text-sm font-semibold text-[#1D3557] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D3557] disabled:opacity-60 lg:px-3';
 // Same row treatment as the London / Other Cities dropdowns in the navbar.
 const menuItem = 'flex w-full items-center gap-3 border-l-2 border-transparent px-5 py-3 text-left text-sm font-medium transition-[background-color,color,padding,border-color] duration-150 hover:border-[#E63946] hover:bg-[#1D3557]/[0.05] hover:pl-[22px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D3557]';
+
+function NavAvatar({ userId }: { userId: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    const client = members!;
+    const path = userId + '/image.webp';
+    let pending = true;
+    async function load() {
+      const { data: frames } = await client.rpc('member_image_frames');
+      if (!pending || !frames?.['member-avatars/' + path]) return;
+      const { data } = await client.storage.from('member-avatars').download(path);
+      if (pending && data) setSrc(URL.createObjectURL(data));
+    }
+    function onChange(event: Event) {
+      const { userId: owner, blob } = (event as CustomEvent<{ userId: string; blob: Blob | null }>).detail;
+      if (owner !== userId) return;
+      pending = false;
+      setSrc(blob ? URL.createObjectURL(blob) : '');
+    }
+    window.addEventListener(MEMBER_AVATAR_EVENT, onChange);
+    void load().catch(() => { /* Keep the account icon when storage is unavailable. */ });
+    return () => {
+      pending = false;
+      window.removeEventListener(MEMBER_AVATAR_EVENT, onChange);
+    };
+  }, [userId]);
+  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
+
+  return (
+    <span className="grid size-8 shrink-0 place-items-center lg:size-7" aria-hidden="true">
+      {src ? <Image unoptimized src={src} alt="" width={32} height={32} onError={() => setSrc('')}
+        className="size-full rounded-full object-cover ring-1 ring-white/70" />
+        : <UserRound className="size-4" />}
+    </span>
+  );
+}
 
 export default function MemberNavButton() {
   const pathname = usePathname();
@@ -18,6 +55,7 @@ export default function MemberNavButton() {
   const trigger = useRef<HTMLButtonElement>(null);
   const [email, setEmail] = useState<string | null | undefined>(undefined); // undefined = still reading
   const [handle, setHandle] = useState('');
+  const [userId, setUserId] = useState('');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -25,6 +63,7 @@ export default function MemberNavButton() {
   useEffect(() => {
     if (!members) return;
     const { data: { subscription } } = members.auth.onAuthStateChange((_event, session) => {
+      setUserId(session?.user.id ?? '');
       setEmail(session ? session.user.email ?? '' : null);
     });
     return () => subscription.unsubscribe();
@@ -83,7 +122,7 @@ export default function MemberNavButton() {
           onClick={() => setOpen(current => !current)}
           className={`${buttonClass} ${onMemberPage ? 'bg-[#1D3557] text-white' : 'bg-white/45 hover:bg-white/75'}`}
         >
-          <UserRound className="size-4" aria-hidden="true" />
+          <NavAvatar key={userId} userId={userId} />
           <span className="hidden lg:inline">我的</span>
           <ChevronDown className={`hidden size-3.5 transition-transform duration-200 lg:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>

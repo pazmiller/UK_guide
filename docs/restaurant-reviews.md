@@ -34,18 +34,38 @@ restaurant reviews, and a private profile (handle, gender, seeking, contact).
 Before deploying the member artwork UI, run `supabase/migrations/004_member_art.sql`
 once in Supabase SQL Editor after migration 003. It expands the handle constraint
 without changing the unique index and creates two private WebP buckets. Keep them
-private and check for any other broad policies on storage.objects. Each authenticated
-account uses only its own `<user-id>/image.webp` in each bucket. No service key is needed.
+private and check for any other broad policies on storage.objects. No service key is needed.
 Then run `supabase/migrations/005_member_cover_frame.sql` to read the authenticated
 member's cover framing from Storage object metadata. Old covers default to centered.
+Before deploying the gallery run `supabase/migrations/006_member_gallery.sql` once.
+It preserves `<user-id>/image.webp` for the avatar and first artwork, adds only
+`image-2.webp` and `image-3.webp` under that user's member-art folder and one
+`<user-id>/image.webp` in private member-backgrounds. The member_image_frames
+RPC returns the signed-in user's slots and framing, not the images themselves.
+With all five slots occupied the maximum upload footprint is 4 MB per member.
 Verify with two accounts: A can replace its images and see them after reload;
 B must not be able to read, replace or delete A's objects. Remove stored images
 before deleting a member's Auth account.
 
 1. Run `supabase/migrations/003_member_workspace.sql` once after 001 and 002.
-2. Profiles are readable only by their owner. Nothing on the site shows them to
-   other members yet; doing so needs a new read policy and a consent setting.
+2. Profile rows are readable only by the owner. The optional directory below
+   exposes selected fields through authenticated RPCs only.
 3. Only contributions sent while signed in are listed. The contribution form
    forwards the member's Supabase access token, and the API records the new
    issue number as that member, so no service-role key is needed. Recording is
    best-effort: a failure is logged and never blocks the submission.
+
+## Member directory
+
+After 006 run `007_member_profile_choices.sql` and `008_member_directory.sql` in order.
+No new environment variables or public buckets are needed. The directory is
+opt-in via 偷看别人 → 我的展示卡. Only the handle and like count are shared by
+default after publishing. Gender, seeking and recent reviews are optional live
+fields. City and reduced WebP copies are separate from the private originals;
+removing an original does not delete a published copy. Hiding clears the shared
+copies and sharing flags, but preserves likes. No voter list is exposed.
+
+Check with two accounts: before publishing neither sees the other; after A
+publishes, B can open the card and like/unlike it, and A can refresh to see
+the total. After A hides it, a new search, detail lookup or like must not
+return the card. Already viewed images cannot be recalled from another device.

@@ -157,10 +157,12 @@ test( 'a broken image falls back to a working text-only story', async ( { page }
   await expect( story ).toHaveAttribute( 'href', 'https://www.bbc.co.uk/news/articles/test-0' );
 } );
 
-test( 'warns when the cached feed is old', async ( { page } ) => {
+test( 'shows cached stories without a stale feed notice', async ( { page } ) => {
   await page.route( '**/api/news', route => route.fulfill( { json: { ...snapshot(), fetchedAt: '2020-01-01T00:00:00Z' } } ) );
   await page.goto( '/' );
-  await expect( page.getByRole( 'status' ).filter( { hasText: '较早的订阅数据' } ) ).toBeVisible();
+  const news = newsPanel( page );
+  await expect( news.getByRole( 'link', { name: /Test BBC headline 1\b/ } ) ).toBeVisible();
+  await expect( news.getByText( /较早的订阅数据/ ) ).toHaveCount( 0 );
 } );
 
 test( 'reading images fall back to the original thumbnail and missing summaries remain readable', async ( { page } ) => {
