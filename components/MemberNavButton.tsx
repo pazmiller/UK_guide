@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, LogIn, LogOut, PencilLine, Settings, UserRound } from 'lucide-react';
+import { ChevronDown, House, LogIn, LogOut, PencilLine, Settings, UserRound } from 'lucide-react';
 import { MEMBER_AVATAR_EVENT, MEMBER_PANEL_EVENT, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 
 const buttonClass = 'flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/60 text-sm font-semibold text-[#1D3557] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D3557] disabled:opacity-60 lg:px-3';
@@ -138,6 +138,10 @@ export default function MemberNavButton() {
               >
                 <span className="block truncate text-sm font-bold text-black">{handle ? `@${handle}` : '我的档案'}</span>
                 <span className="mt-0.5 block truncate text-xs text-black/60">{email}</span>
+              </Link>
+              <Link href="/member" className={`${menuItem} text-black/82 hover:text-black`} onClick={() => setOpen(false)}>
+                <House className="size-4 shrink-0" aria-hidden="true" />
+                进入我的主页
               </Link>
               <button type="button" className={`${menuItem} text-black/82 hover:text-black`} onClick={() => openPanel('edit')}>
                 <PencilLine className="size-4 shrink-0" aria-hidden="true" />

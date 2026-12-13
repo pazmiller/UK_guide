@@ -518,6 +518,7 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
 {
   const client = members!;
   const [ draft, setDraft ] = useState( saved );
+  const [ listed, setListed ] = useState( true );
   const [ busy, setBusy ] = useState( false );
   const [ notice, setNotice ] = useState( '' );
   const [ imagesSaved, setImagesSaved ] = useState( false );
@@ -540,7 +541,7 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
       contact: profile.contact || null,
     };
     const table = client.from( 'member_profiles' );
-    const { error } = await ( hasRow ? table.update( row ).eq( 'id', userId ) : table.insert( row ) );
+    const { error } = await ( hasRow ? table.update( row ).eq( 'id', userId ) : table.insert( { ...row, listed } ) );
     setBusy( false );
     if ( error )
     {
@@ -573,6 +574,12 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
               />
             </span>
             <p id="member-handle-hint" className={styles.hint}>2–20 个汉字、英文字母、数字或下划线，英文不区分大小写，不能与他人重复。</p>
+            {!hasRow && (
+              <label className="mt-3 flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[#C3323A]" checked={listed} onChange={event => setListed(event.target.checked)} />
+                设置 ID 后，在「偷看别人」向其他会员展示我的用户名和获赞数
+              </label>
+            )}
           </div>
         </div>
 
@@ -620,7 +627,7 @@ function Settings( { user, memberNo, onClose }: { user: User; memberNo: string; 
   const rows = [
     [ '登录账号', 'ACCOUNT', <>{user.email}<span className={styles.hint}>通过 Google 登录</span></> ],
     [ '会员编号', 'MEMBER NO.', `No. ${memberNo}` ],
-    [ '资料可见范围', 'VISIBILITY', <>默认仅自己可见<span className={styles.hint}>在「偷看别人 → 我的展示卡」管理对会员可见的内容。</span></> ],
+    [ '资料可见范围', 'VISIBILITY', <>新建资料默认展示用户名和获赞数<span className={styles.hint}>在「偷看别人 → 我的展示卡」查看或更改当前可见范围。</span></> ],
   ] as const;
 
   async function signOutEverywhere()
