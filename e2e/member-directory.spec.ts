@@ -52,6 +52,8 @@ test('opt-in directory, responsive cards, reversible likes and private defaults'
   const panel = page.getByRole('tabpanel');
   const cards = panel.getByRole('article');
   await expect(cards).toHaveCount(4);
+  await expect(cards.first()).toContainText('性别：protogen');
+  await expect(cards.first()).toContainText('寻找对象：已有对象');
   for (const width of [320,375,1440]) {
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -71,6 +73,7 @@ test('opt-in directory, responsive cards, reversible likes and private defaults'
   await page.getByRole('button',{name:'随机偷看'}).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('好吃');
+  await expect(dialog).toContainText('寻找对象：已有对象');
   await dialog.getByRole('button',{name:/点赞/}).click();
   await page.keyboard.press('Escape');
   await expect(heart).toHaveText('5');
