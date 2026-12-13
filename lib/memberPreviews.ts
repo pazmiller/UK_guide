@@ -1,3 +1,5 @@
+import { memberWebp } from './memberWebp';
+
 async function preview(url: string, avatar: boolean) {
   const image = new window.Image();
   image.src = url;
@@ -8,7 +10,13 @@ async function preview(url: string, avatar: boolean) {
     canvas.width = Math.max(1, Math.round(image.width * scale * factor));
     canvas.height = Math.max(1, Math.round(image.height * scale * factor));
     canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const src = canvas.toDataURL('image/webp', 0.78);
+    const blob = await memberWebp(canvas, 0.78);
+    const src = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
     if (src.startsWith('data:image/webp;') && src.length <= (avatar ? 32000 : 119990)) return src;
   }
   throw new Error('Image unavailable');

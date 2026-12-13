@@ -1,6 +1,7 @@
 'use client';
 
 import { cardImages } from '@/lib/memberPreviews';
+import { memberWebp } from '@/lib/memberWebp';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, ImagePlus, X } from 'lucide-react';
@@ -36,8 +37,8 @@ async function compress(bitmap: ImageBitmap, bucket: Bucket, frame: Frame) {
         canvas.width = Math.max(1, Math.round(w * scale));
         canvas.height = Math.max(1, Math.round(h * scale));
         ctx.drawImage(bitmap, left, top, w, h, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-        if (blob?.type === 'image/webp' && blob.size <= limit) return blob;
+        const blob = await memberWebp(canvas, quality);
+        if (blob.size <= limit) return blob;
         if (quality <= 0.76) scale *= 0.7;
       }
     }
