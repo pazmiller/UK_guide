@@ -168,6 +168,7 @@ test('private member card: Chinese ID, compressed images and full artwork', asyn
     await expect(thumbnail).toHaveCSS('width', width >= 1024 ? '28px' : '32px');
     await expect(account.getByText('我的')).toBeVisible({visible: width >= 1024});
     await account.click();
+    await expect(page.getByRole('link', {name: '进入我的主页'})).toHaveAttribute('href', '/member');
     await expect(page.getByRole('button', {name: '编辑资料', exact: true})).toBeVisible();
     await page.keyboard.press('Escape');
   }
