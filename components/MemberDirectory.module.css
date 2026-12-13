@@ -1,5 +1,5 @@
 .directory { margin-top: 24px; font-size: 14px; }
-.tools, .pages, .photos { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tools, .pages { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .tools { margin-bottom: 24px; }
 .directory :is(button, select) { cursor: pointer; }
 .directory button:disabled { cursor: default; opacity: .55; }
@@ -51,8 +51,18 @@
 .settings label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .settings input[type=checkbox] { accent-color: var(--red); width: 18px; height: 18px; }
 .settings p { line-height: 1.7; }
-.photos button { flex-direction: column; font-size: 12px; }
-.photos img { aspect-ratio: 1; object-fit: cover; }
+.options { display:grid; gap:12px; font-size:14px; }
+.options label { display:flex; align-items:center; gap:10px; cursor:pointer; min-height:36px; }
+.options p { font-size:12px; line-height:1.6; color:#516076; }
+.options fieldset { border-top:1px solid var(--rule); display:grid; gap:2px; }
+.options legend { padding-right:10px; font-weight:600; }
+.options fieldset:disabled { opacity:.55; }
+.options input { accent-color:var(--red); width:18px; height:18px; }
+.options .toggle { justify-content:space-between; font-weight:600; }
+.options .toggle input { appearance:none; flex:none; width:48px; height:28px; border-radius:20px; background:#64748b; cursor:pointer; }
+.toggle input:checked { background:#158052; }
+.toggle input::after { content:''; display:block; margin:4px; width:20px; height:20px; background:white; border-radius:50%; }
+.toggle input:checked::after { transform:translateX(20px); }
 .cover, .art { width: 100%; height: auto; margin-bottom: 12px; }
 .sheet blockquote { border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 @media(max-width:950px) { .wall { grid-template-columns: repeat(3,minmax(0,1fr)); } }

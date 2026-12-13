@@ -60,12 +60,13 @@ before deleting a member's Auth account.
 After 006 run `007_member_profile_choices.sql` and `008_member_directory.sql` in order.
 No new environment variables or public buckets are needed. The directory is
 visible by default for new profiles after running `009_member_visibility_default.sql`.
-Members can opt out before saving or via 设置 / 编辑资料 → 资料可见范围. Existing visibility
-is unchanged. Only the handle and like count are shared by
-default after publishing. Gender, seeking and recent reviews are optional live
-fields. City and reduced WebP copies are separate from the private originals;
-removing an original does not delete a published copy. Hiding clears the shared
-copies and sharing flags, but preserves likes. No voter list is exposed.
+Run `010_member_visibility_groups.sql` before deploying grouped visibility.
+New profiles default to discoverable with background and artwork enabled, reviews off.
+Existing visibility stays unchanged until the owner saves via 设置 / 编辑资料 → 资料可见范围.
+Discoverable cards show handle, avatar, city, gender, seeking and like count.
+The app synchronizes reduced WebP copies of enabled image groups on visibility
+save and image changes. Hiding preserves preferences and likes; re-enabling
+refreshes the images. Private storage paths and voter lists are never shared.
 
 Check with two accounts: before publishing neither sees the other; after A
 publishes, B can open the card and like/unlike it, and A can refresh to see

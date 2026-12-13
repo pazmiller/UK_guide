@@ -1,5 +1,6 @@
 'use client';
 
+import { cardImages, type Sharing } from '@/lib/memberPreviews';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heart, Shuffle, X, PawPrint } from 'lucide-react';
@@ -45,28 +46,23 @@ function Sheet({ title, children, close }: { title: string; children: ReactNode;
   </dialog>;
 }
 
-// Publish only a reduced copy of an explicitly selected picture, never its private path.
-async function preview(url: string, avatar: boolean) {
-  const image = new window.Image();
-  image.src = url;
-  await image.decode();
-  const scale = Math.min(1, (avatar ? 192 : 960) / Math.max(image.width, image.height));
-  const canvas = document.createElement('canvas');
-  for (const factor of [1, 0.75, 0.5, 0.25]) {
-    canvas.width = Math.max(1, Math.round(image.width * scale * factor));
-    canvas.height = Math.max(1, Math.round(image.height * scale * factor));
-    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const src = canvas.toDataURL('image/webp', 0.78);
-    if (src.startsWith('data:image/webp;') && src.length <= (avatar ? 32000 : 119990)) return src;
-  }
-  throw new Error('Image unavailable');
-}
+type Listing = Sharing & {card_city:string};
+const fields = 'listed,card_city,share_background,share_art,share_reviews';
 
-type Listing = {
-  listed: boolean; card_city: string; share_gender: boolean; share_seeking: boolean; share_reviews: boolean;
-  card_avatar: string | null; card_background: string | null; card_art: string[];
-};
-const fields = 'listed,card_city,share_gender,share_seeking,share_reviews,card_avatar,card_background,card_art';
+export function VisibilityFields({value,change}:{value:Sharing;change:(patch:Partial<Sharing>)=>void}) {
+  return <div className={s.options}>
+    <label className={s.toggle}>允许其他会员在「偷看别人」中找到我
+      <input type="checkbox" role="switch" checked={value.listed} onChange={e=>change({listed:e.target.checked})} />
+    </label>
+    <p>{value.listed ? '设置 ID 后展示用户名、头像、城市、性别、寻找对象和获赞数。' : '已隐藏整张卡片，保留以下选择。'}</p>
+    <fieldset disabled={!value.listed}>
+      <legend>允许其他会员查看</legend>
+      {([['share_background','背景图'],['share_art','设定图'],['share_reviews','我的评价']] as const).map(([key,label])=>
+        <label key={key}><input type="checkbox" checked={value[key]} onChange={e=>change({[key]:e.target.checked})}/>{label}</label>)}
+    </fieldset>
+    <p>勾选后会同步该类全部图片（含以后上传的图片）或最近 10 条评价。联系方式和邮箱始终保密。</p>
+  </div>;
+}
 
 export function VisibilityDialog({ userId, gallery, handle, close }: VisibilityProps) {
   const [draft, setDraft] = useState<Listing>();
@@ -80,59 +76,30 @@ export function VisibilityDialog({ userId, gallery, handle, close }: VisibilityP
     });
   }, [userId, handle]);
 
-  async function save(listed: boolean) {
+  async function save() {
     if (!draft) return;
     setBusy(true);
-    const values = listed ? { ...draft, listed, card_city: draft.card_city.trim() }
-      : { listed, share_gender: false, share_seeking: false, share_reviews: false,
-          card_avatar: null, card_background: null, card_art: [] };
-    const { error } = await client.from('member_profiles').update(values).eq('id', userId).select('listed').single();
-    setBusy(false);
-    if (error) setError('保存失败，请检查网络后重试。');
-    else close();
-  }
-
-  async function choose(url: string, field: 'card_avatar'|'card_background'|'card_art') {
-    if (!draft) return;
-    setBusy(true);
-    setError('');
     try {
-      const src = await preview(url, field === 'card_avatar');
-      setDraft({ ...draft, [field]: field === 'card_art' ? [...new Set([...draft.card_art, src])] : src });
-    } catch { setError('生成预览失败，请换张图片。'); }
+      const values = draft.listed ? {
+        ...draft, card_city:draft.card_city.trim(), share_gender:true, share_seeking:true, sync_card_images:true,
+        ...await cardImages(gallery,draft),
+      } : draft;
+      const {error} = await client.from('member_profiles').update(values).eq('id',userId).select('listed').single();
+      if (error) throw error;
+      close();
+    } catch { setError('保存失败，请检查图片和网络后重试。'); }
     finally { setBusy(false); }
   }
 
   return <Sheet title="资料可见范围" close={close}><div className={s.settings}>
-    {!draft ? !error && '读取中…' : <>
-        <p><b>{handle ? '@' + handle : '未设置 ID'}</b> · {draft.listed ? (handle ? '会员可见' : '设置 ID 后会员可见') : '仅自己可见'}</p>
-        <p>这里的修改单独保存，不会提交其他资料。</p>
-        <p>只有登录会员能看到用户名、获赞数和你选择的内容。邮箱、联系方式和投稿不会展示。</p>
-        <fieldset disabled={busy}>
-          <input aria-label="展示城市" placeholder="所在城市（选填）" maxLength={40} value={draft.card_city}
-            onChange={e => setDraft({...draft, card_city: e.target.value})} />
-          {([['share_gender','性别'],['share_seeking','寻找对象'],['share_reviews','最近 10 条餐厅评价']] as const).map(([key, label]) =>
-            <label key={key}><input type="checkbox" checked={draft[key]}
-              onChange={e => setDraft({...draft, [key]: e.target.checked})} /> {label}</label>)}
-          <p>以上字段随资料更新。下方图片只分享所选快照，修改或删除私密原图不会改变快照。点 × 可移除快照。</p>
-          <div className={s.photos}>
-            {[gallery.avatar, gallery.background, ...gallery.art].map((slot,i) =>
-              slot.url && <button key={slot.label} disabled={i > 1 && draft.card_art.length >= 3}
-                onClick={() => choose(slot.url, i === 0 ? 'card_avatar' : i === 1 ? 'card_background' : 'card_art')}>
-                <Image unoptimized src={slot.url} width={64} height={64} alt="" />+ {slot.label}
-              </button>)}
-          </div>
-          <div className={s.photos}>
-            {[draft.card_avatar, draft.card_background, ...draft.card_art].map((src,i) =>
-              src && <button key={i} onClick={() => setDraft(i === 0 ? {...draft,card_avatar:null}
-                : i === 1 ? {...draft,card_background:null} : {...draft,card_art:draft.card_art.filter((_,j) => j !== i-2)})}>
-                <Image unoptimized src={src} width={64} height={64} alt="" />× {i === 0 ? '头像' : i === 1 ? '背景' : '设定图'}
-              </button>)}
-          </div>
-          <button className={s.primary} onClick={() => save(true)}>{draft.listed ? '保存展示卡' : '展示给会员'}</button>
-          {draft.listed && <button onClick={() => save(false)}>隐藏卡片并清除展示快照</button>}
-        </fieldset>
-      </>}
+    {!draft ? !error && '读取中…' :
+      <fieldset disabled={busy}>
+        <VisibilityFields value={draft} change={patch=>setDraft({...draft,...patch})}/>
+        {draft.listed && <input aria-label="展示城市" placeholder="所在城市（选填）" maxLength={40} value={draft.card_city}
+          onChange={e => setDraft({...draft, card_city: e.target.value})} />}
+        <button className={s.primary} disabled={draft.listed && [gallery.avatar,gallery.background,...gallery.art].some(slot=>slot.busy)}
+          onClick={save}>{busy ? '保存中…' : '保存可见范围'}</button>
+      </fieldset>}
     {error && <p role="alert">{error}</p>}
   </div></Sheet>;
 }
