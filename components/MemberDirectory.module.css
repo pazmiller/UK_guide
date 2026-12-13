@@ -9,7 +9,8 @@
 }
 .tools input { flex: 1; }
 .tools select { max-width: 200px; }
-.directory .primary { background: var(--ink); color: var(--paper); }
+.settings .primary { background: var(--ink); color: var(--paper); }
+.settings button { cursor: pointer; }
 .wall { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 22px; }
 .wall article {
   display: grid; grid-template-rows: 1fr auto; background: var(--card);
@@ -58,6 +59,7 @@
 @media(max-width:700px) {
   .wall, .tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .tools > * { max-width: none; padding: 8px; }
+  .tools input { grid-column: 1 / -1; }
   .person strong { font-size: 15px; }
   .wall footer { justify-content: center; margin-inline: 6px; }
   .wall footer span { display: none; }

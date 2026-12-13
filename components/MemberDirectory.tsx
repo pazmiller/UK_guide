@@ -8,9 +8,8 @@ import type { RestaurantIndex } from './MemberWorkspace';
 import type { useMemberGallery } from './MemberArt';
 import s from './MemberDirectory.module.css';
 
-type Props = {
-  userId: string; gallery: ReturnType<typeof useMemberGallery>; restaurants: RestaurantIndex;
-  labels: Record<string, string>; handle?: string; onEdit: () => void;
+type VisibilityProps = {
+  userId: string; gallery: ReturnType<typeof useMemberGallery>; handle: string; close: () => void;
 };
 type Card = {
   id: string; handle: string; city: string; avatar: string | null;
@@ -69,7 +68,7 @@ type Listing = {
 };
 const fields = 'listed,card_city,share_gender,share_seeking,share_reviews,card_avatar,card_background,card_art';
 
-function Sharing({ userId, gallery, handle, close, onEdit }: Pick<Props, 'userId'|'gallery'|'handle'|'onEdit'> & {close: () => void}) {
+export function VisibilityDialog({ userId, gallery, handle, close }: VisibilityProps) {
   const [draft, setDraft] = useState<Listing>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -77,7 +76,7 @@ function Sharing({ userId, gallery, handle, close, onEdit }: Pick<Props, 'userId
     void client.from('member_profiles').select(fields).eq('id', userId).maybeSingle().then(({ data, error }) => {
       if (error) setError('暂时读不到展示设置，请稍后重试。');
       else if (data) setDraft(data);
-      else if (handle) setError('请刷新后重新打开展示卡。');
+      else setError('请刷新后重新打开资料可见范围。');
     });
   }, [userId, handle]);
 
@@ -104,10 +103,10 @@ function Sharing({ userId, gallery, handle, close, onEdit }: Pick<Props, 'userId
     finally { setBusy(false); }
   }
 
-  return <div className={s.settings}>
-    {!handle ? <button className={s.primary} onClick={() => { close(); onEdit(); }}>先设置用户 ID</button>
-      : !draft ? !error && '读取中…' : <>
-        <p><b>@{handle}</b> · {draft.listed ? '会员可见' : '尚未展示'}</p>
+  return <Sheet title="资料可见范围" close={close}><div className={s.settings}>
+    {!draft ? !error && '读取中…' : <>
+        <p><b>{handle ? '@' + handle : '未设置 ID'}</b> · {draft.listed ? (handle ? '会员可见' : '设置 ID 后会员可见') : '仅自己可见'}</p>
+        <p>这里的修改单独保存，不会提交其他资料。</p>
         <p>只有登录会员能看到用户名、获赞数和你选择的内容。邮箱、联系方式和投稿不会展示。</p>
         <fieldset disabled={busy}>
           <input aria-label="展示城市" placeholder="所在城市（选填）" maxLength={40} value={draft.card_city}
@@ -135,7 +134,7 @@ function Sharing({ userId, gallery, handle, close, onEdit }: Pick<Props, 'userId
         </fieldset>
       </>}
     {error && <p role="alert">{error}</p>}
-  </div>;
+  </div></Sheet>;
 }
 
 function Detail({ id, restaurants }: { id: string; restaurants: RestaurantIndex }) {
@@ -155,11 +154,10 @@ function Detail({ id, restaurants }: { id: string; restaurants: RestaurantIndex 
   </>;
 }
 
-export function MemberDirectory(props: Props) {
+export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: Record<string, string> }) {
   const [filters,setFilters] = useState({q:'', city:'', page_no:0});
   const [results,setResults] = useState<Results>();
   const [error,setError] = useState('');
-  const [sharing,setSharing] = useState(false);
   const [selected,setSelected] = useState<Card>();
   const [pending,setPending] = useState('');
   const [loading,setLoading] = useState(true);
@@ -229,11 +227,10 @@ export function MemberDirectory(props: Props) {
         {results?.cities.map(city => <option key={city}>{city}</option>)}
       </select>
       <button disabled={loading || !results?.total} onClick={randomCard}><Shuffle size={16}/>随机偷看</button>
-      <button className={s.primary} onClick={() => setSharing(true)}>我的展示卡</button>
     </div>
     {error && !selected && <p role="alert">{error} <button onClick={() => change({})}>刷新</button></p>}
     {loading ? <p role="status">正在翻找会员卡…</p> : results && <>
-      {!results.cards.length && <p role="status">{filters.q || filters.city ? '没有匹配的会员。' : '还没有其他会员展示卡片。你可以先分享自己的卡片。'}</p>}
+      {!results.cards.length && <p role="status">{filters.q || filters.city ? '没有匹配的会员。' : '还没有其他会员展示卡片。'}</p>}
       <div className={s.wall}>
         {results.cards.map(card => <article key={card.id}>
           <button className={s.person} aria-label={'查看 @' + card.handle} onClick={() => { setError(''); setSelected(card); }}>{identity(card)}</button>
@@ -246,9 +243,6 @@ export function MemberDirectory(props: Props) {
         <button disabled={12*(filters.page_no+1) >= results.total} onClick={() => change({page_no:filters.page_no+1})}>下一页</button>
       </div>}
     </>}
-    {sharing && <Sheet title="我的展示卡" close={() => setSharing(false)}>
-      <Sharing {...props} close={() => setSharing(false)} />
-    </Sheet>}
     {selected && <Sheet title={'@'+selected.handle} close={() => setSelected(undefined)}>
       <div className={s.person}>{identity(selected)}{heart(selected)}</div>
       {error && <p role="alert">{error}</p>}

@@ -60,7 +60,7 @@ before deleting a member's Auth account.
 After 006 run `007_member_profile_choices.sql` and `008_member_directory.sql` in order.
 No new environment variables or public buckets are needed. The directory is
 visible by default for new profiles after running `009_member_visibility_default.sql`.
-Members can opt out before saving or via 偷看别人 → 我的展示卡. Existing visibility
+Members can opt out before saving or via 设置 / 编辑资料 → 资料可见范围. Existing visibility
 is unchanged. Only the handle and like count are shared by
 default after publishing. Gender, seeking and recent reviews are optional live
 fields. City and reduced WebP copies are separate from the private originals;
