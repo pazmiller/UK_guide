@@ -1,5 +1,6 @@
 'use client';
 
+import { cardImages } from '@/lib/memberPreviews';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, ImagePlus, X } from 'lucide-react';
@@ -62,7 +63,20 @@ export function useMemberGallery(userId: string) {
   const first = useMemberImage(userId, frames, 'member-art', 1);
   const second = useMemberImage(userId, frames, 'member-art', 2);
   const third = useMemberImage(userId, frames, 'member-art', 3);
-  return { avatar, background, art: [first, second, third] };
+  const art = [first, second, third];
+  async function sync(changed: Slot, url: string) {
+    const table = members!.from('member_profiles');
+    const {data,error} = await table.select('listed,sync_card_images,share_background,share_art')
+      .eq('id',userId).maybeSingle();
+    if (error) throw error;
+    if (!data?.listed || !data.sync_card_images) return;
+    const current = (slot: Slot) => slot === changed ? {url} : slot;
+    const images = await cardImages({avatar:current(avatar),background:current(background),art:art.map(current)},data);
+    const result = await table.update(images).eq('id',userId).eq('listed',true)
+      .eq('share_background',data.share_background).eq('share_art',data.share_art);
+    if (result.error) throw result.error;
+  }
+  return { avatar, background, art, sync };
 }
 
 function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: number) {
@@ -108,7 +122,7 @@ function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: 
     }
   }
 
-  async function save(crop: Frame | null) {
+  async function save(crop: Frame | null, sync: (url:string)=>Promise<void>) {
     setBusy(true);
     setNotice('');
     try {
@@ -122,9 +136,11 @@ function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: 
       if (bucket === 'member-avatars') {
         window.dispatchEvent(new CustomEvent(MEMBER_AVATAR_EVENT, { detail: { userId, blob } }));
       }
-      setUrl(blob ? URL.createObjectURL(blob) : '');
+      const next = blob ? URL.createObjectURL(blob) : '';
+      setUrl(next);
       setFrame(crop ?? center);
       setNotice(label + (blob ? '已保存。' + Math.ceil(draft!.size / 1000) + ' KB → ' + Math.ceil(blob.size / 1000) + ' KB' : '已移除。'));
+      await sync(next).catch(() => setNotice(label + "已更新，但展示卡同步失败，请重新保存可见范围。"));
       return true;
     } catch (error) {
       setNotice(error instanceof Error ? error.message : '图片处理失败，请重试。');
@@ -150,11 +166,11 @@ export function MemberBackground({ slot }: { slot: Slot }) {
   return slot.url ? <div className={styles.backdrop} aria-hidden="true"><FramedImage slot={slot} /></div> : null;
 }
 
-function ImageField({ slot, onSaved }: { slot: Slot; onSaved: () => void }) {
+function ImageField({ slot, onSaved, sync }: { slot: Slot; sync: Gallery['sync']; onSaved: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const { label, url, busy, notice } = slot;
   async function save(crop: Frame | null) {
-    const success = await slot.save(crop);
+    const success = await slot.save(crop, url => sync(slot,url));
     if (success) onSaved();
     return success;
   }
@@ -184,10 +200,10 @@ function ImageField({ slot, onSaved }: { slot: Slot; onSaved: () => void }) {
 export function MemberImageFields({ gallery, onSaved }: { gallery: Gallery; onSaved: () => void }) {
   return (
     <fieldset className={styles.media}>
-      <legend>个人图片 <small>仅自己可见</small></legend>
+      <legend>个人图片 <small>按资料可见范围展示</small></legend>
       <div className={styles.tiles}>
         {[gallery.avatar, gallery.background, ...gallery.art].map(slot =>
-          <ImageField key={slot.label} slot={slot} onSaved={onSaved} />)}
+          <ImageField key={slot.label} slot={slot} sync={gallery.sync} onSaved={onSaved} />)}
       </div>
       <p className={styles.hint}>设定图最多 3 张。JPG、PNG、WebP，每张不超过 12 MB。图片单独保存，取消资料编辑不会撤销已确认的图片更改。</p>
     </fieldset>

@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Eye, GripVertical, PencilLine, RotateCcw, X } from 'lucide-react';
-import { MemberDirectory, MyLikes, VisibilityDialog } from './MemberDirectory';
+import { MemberDirectory, MyLikes, VisibilityFields, VisibilityDialog } from './MemberDirectory';
 import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
 import styles from './MemberWorkspace.module.css';
 import { MemberArt, MemberBackground, MemberImageFields, useMemberGallery } from './MemberArt';
+import { cardImages, defaults } from '@/lib/memberPreviews';
 import Image from 'next/image';
 
 export type RestaurantIndex = Record<string, { name: string; place: string; href: string }>;
@@ -526,7 +527,7 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery, visibi
 {
   const client = members!;
   const [ draft, setDraft ] = useState( saved );
-  const [ listed, setListed ] = useState( true );
+  const [ sharing, setSharing ] = useState(defaults);
   const [ busy, setBusy ] = useState( false );
   const [ notice, setNotice ] = useState( '' );
   const [ imagesSaved, setImagesSaved ] = useState( false );
@@ -549,7 +550,14 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery, visibi
       contact: profile.contact || null,
     };
     const table = client.from( 'member_profiles' );
-    const { error } = await ( hasRow ? table.update( row ).eq( 'id', userId ) : table.insert( { ...row, listed } ) );
+    let images = {};
+    if (!hasRow && sharing.listed) {
+      try { images = await cardImages(gallery,sharing); }
+      catch { setBusy(false); setNotice('无法准备展示图片，请重试。'); return; }
+    }
+    const { error } = await ( hasRow ? table.update( row ).eq( 'id', userId ) : table.insert({
+      ...row, ...sharing, ...images, sync_card_images: sharing.listed, share_gender:true, share_seeking:true,
+    }) );
     setBusy( false );
     if ( error )
     {
@@ -588,10 +596,7 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery, visibi
           <span className={styles.fieldName}>资料可见范围<small>VISIBILITY</small></span>
           <div>
             {hasRow ? visibility : (
-              <label className="mt-3 flex items-start gap-2 text-sm">
-                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[#C3323A]" checked={listed} onChange={event => setListed(event.target.checked)} />
-                设置 ID 后，在「偷看别人」向其他会员展示我的用户名和获赞数
-              </label>
+              <VisibilityFields value={sharing} change={patch=>setSharing({...sharing,...patch})} />
             )}
           </div>
         </div>

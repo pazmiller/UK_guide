@@ -13,7 +13,7 @@ test('opt-in directory, responsive cards, reversible likes and private defaults'
       refresh_token:'mock',expires_at:Date.now()/1000+3600,token_type:'bearer'}));
   }, {id,key:'sb-'+new URL(origin).hostname.split('.')[0]+'-auth-token'});
   await page.route('**/api/member/contributions', route => route.fulfill({json:{items:[]}}));
-  let settings = {listed:false,card_city:'',share_gender:false,share_reviews:false,share_seeking:false,
+  let settings = {listed:false,share_art:false,share_background:false,card_city:'',share_gender:false,share_reviews:false,share_seeking:false,
     card_avatar:null,card_background:null,card_art:[]};
   let liked = false, fail = false;
   await page.route(origin+'/**', route => {
@@ -83,11 +83,12 @@ test('opt-in directory, responsive cards, reversible likes and private defaults'
   await page.getByRole('button',{name:'我的账户'}).click();
   await page.getByRole('button',{name:'设置',exact:true}).click();
   await page.getByText('管理可见范围 →').click();
+  await dialog.getByRole('switch').check();
   await dialog.getByLabel('展示城市').fill('York');
-  await dialog.getByLabel('性别').check();
-  await dialog.getByText('+ 头像').click();
-  await expect(dialog.getByText('× 头像')).toBeVisible();
-  await dialog.getByText('展示给会员').click();
+  await dialog.getByRole('checkbox',{name:'背景图'}).check();
+  await dialog.getByRole('checkbox',{name:'设定图'}).check();
+  await expect(dialog.getByRole('checkbox')).toHaveCount(3);
+  await dialog.getByText('保存可见范围').click();
   await expect(page.getByRole('dialog',{name:'资料可见范围'})).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'设置'})).toBeVisible();
   await page.keyboard.press('Escape');
@@ -98,9 +99,11 @@ test('opt-in directory, responsive cards, reversible likes and private defaults'
   await page.locator('#member-handle').fill('Draft');
   await page.getByText('管理可见范围 →').click();
   await expect(dialog.getByLabel('展示城市')).toHaveValue('York');
-  await dialog.getByText('隐藏卡片并清除展示快照').click();
+  await expect(dialog.getByRole('checkbox',{name:'背景图'})).toBeChecked();
+  await dialog.getByRole('switch').uncheck();
+  await dialog.getByText('保存可见范围').click();
   await expect(page.getByRole('dialog',{name:'资料可见范围'})).toHaveCount(0);
   await expect(page.locator('#member-handle')).toHaveValue('Draft');
   expect(settings.listed).toBe(false);
-  expect(settings.card_avatar).toBeNull();
+  expect(settings.share_art).toBe(true);
 });
