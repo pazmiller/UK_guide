@@ -210,6 +210,13 @@ test('private member card: Chinese ID, compressed images and full artwork', asyn
   expect(desktopCard.x + desktopCard.width).toBeLessThanOrEqual(1440);
   await reset.click();
   await page.screenshot({path: test.info().outputPath('desktop.png'), fullPage: true});
+  // Simulate a browser that can display WebP but only exports PNG.
+  await page.evaluate(() => {
+    const native = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function(callback) {
+      native.call(this, callback, 'image/png');
+    };
+  });
   await edit.click();
   await expect(save).toBeDisabled();
   await inputs.first().setInputFiles('public/locations/edinburgh.png');
