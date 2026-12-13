@@ -171,11 +171,14 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
   }
 
   function identity(card: Card) {
+    const gender = card.gender && props.labels[card.gender];
+    const seeking = card.seeking && props.labels[card.seeking];
     return <>
       {card.avatar ? <Image unoptimized width={72} height={72} src={card.avatar} alt="" /> : <PawPrint size={44} aria-hidden />}
       <strong>@{card.handle}</strong>
       {card.city && <span>{card.city}</span>}
-      <small>{[card.gender,card.seeking].map(v => v && props.labels[v]).filter(Boolean).join(' · ')}</small>
+      {gender && <small><b>性别：</b>{gender}</small>}
+      {seeking && <small><b>寻找对象：</b>{seeking}</small>}
     </>;
   }
   function heart(card: Card) {

@@ -23,7 +23,8 @@
 .person > img, .person > svg { width: 72px; height: 72px; margin-bottom: 6px; object-fit: cover; }
 .person > svg { padding: 15px; background: var(--paper); color: var(--ink); }
 .person strong { font-size: 18px; line-height: 1.3; }
-.person small { color: #516076; }
+.person small { color: #516076; font-size: 12px; line-height: 1.5; }
+.person small b { color: var(--ink); font-weight: 700; white-space: nowrap; }
 .wall footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed var(--rule); margin-inline: 12px; }
 .wall footer span { font: 10px monospace; letter-spacing: .12em; }
 .heart, .received { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
