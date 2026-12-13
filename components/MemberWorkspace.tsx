@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Eye, GripVertical, PencilLine, RotateCcw, X } from 'lucide-react';
-import { MemberDirectory, MyLikes } from './MemberDirectory';
+import { MemberDirectory, MyLikes, VisibilityDialog } from './MemberDirectory';
 import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
@@ -133,6 +133,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   const [ reviews, setReviews ] = useState<MyReview[] | null | undefined>( undefined );
   const [ saved, setSaved ] = useState<Profile | null | undefined>( undefined );
   const [ hasProfileRow, setHasProfileRow ] = useState( false );
+  const [ visibilityOpen, setVisibilityOpen ] = useState(false);
   const [ setupNeeded, setSetupNeeded ] = useState( false );
   const [ panel, setPanel ] = useState<{ kind: MemberPanel; key: number } | null>( () =>
   {
@@ -213,6 +214,11 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   }
 
   const closePanel = () => dialog.current?.close();
+  const visibility = hasProfileRow ? (
+    <button type="button" className={styles.textButton} onClick={() => setVisibilityOpen(true)}>管理可见范围 →</button>
+  ) : (
+    <button type="button" className={styles.textButton} disabled={!saved} onClick={() => openPanel('edit')}>填写资料时设置可见范围 →</button>
+  );
 
   return (
     <div className={styles.workspace}>
@@ -254,18 +260,18 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
           </div>
           {tab === 'uploads' && <Uploads items={uploads} />}
           {tab === 'reviews' && <Reviews items={reviews} restaurants={restaurants} />}
-          {tab === 'directory' && <MemberDirectory userId={user.id} gallery={gallery} restaurants={restaurants}
-            labels={Object.fromEntries([...GENDERS, ...SEEKING])} onEdit={() => openPanel('edit')} handle={saved?.handle} />}
+          {tab === 'directory' && <MemberDirectory restaurants={restaurants} labels={Object.fromEntries([...GENDERS, ...SEEKING])} />}
         </section>
         <MemberArt art={gallery.art} />
       </div>
 
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="member-panel-title">
-        {panel?.kind === 'settings' && <Settings key={panel.key} user={user} memberNo={memberNo} onClose={closePanel} />}
+        {panel?.kind === 'settings' && <Settings key={panel.key} user={user} memberNo={memberNo} onClose={closePanel} visibility={visibility} />}
         {panel?.kind === 'edit' && ( saved ? (
           <ProfileForm
             key={panel.key}
             gallery={gallery}
+            visibility={visibility}
             saved={saved}
             hasRow={hasProfileRow}
             userId={user.id}
@@ -285,6 +291,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
           </div>
         ) )}
       </dialog>
+      {visibilityOpen && saved && <VisibilityDialog userId={user.id} gallery={gallery} handle={saved.handle} close={() => setVisibilityOpen(false)} />}
     </div>
   );
 }
@@ -511,7 +518,8 @@ function Choice( { name, legend, en, options, value, onChange }: {
   );
 }
 
-function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
+function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery, visibility }: {
+  visibility: ReactNode;
   gallery: ReturnType<typeof useMemberGallery>;
   saved: Profile; hasRow: boolean; userId: string; onSaved: ( profile: Profile ) => void; onClose: () => void;
 } )
@@ -574,7 +582,12 @@ function ProfileForm( { saved, hasRow, userId, onSaved, onClose, gallery }: {
               />
             </span>
             <p id="member-handle-hint" className={styles.hint}>2–20 个汉字、英文字母、数字或下划线，英文不区分大小写，不能与他人重复。</p>
-            {!hasRow && (
+          </div>
+        </div>
+        <div className={styles.field}>
+          <span className={styles.fieldName}>资料可见范围<small>VISIBILITY</small></span>
+          <div>
+            {hasRow ? visibility : (
               <label className="mt-3 flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[#C3323A]" checked={listed} onChange={event => setListed(event.target.checked)} />
                 设置 ID 后，在「偷看别人」向其他会员展示我的用户名和获赞数
@@ -620,14 +633,14 @@ function SheetBand( { title, en, onClose }: { title: string; en: string; onClose
   );
 }
 
-function Settings( { user, memberNo, onClose }: { user: User; memberNo: string; onClose: () => void } )
+function Settings( { user, memberNo, onClose, visibility }: { user: User; memberNo: string; onClose: () => void; visibility: ReactNode } )
 {
   const [ busy, setBusy ] = useState( false );
   const [ notice, setNotice ] = useState( '' );
   const rows = [
     [ '登录账号', 'ACCOUNT', <>{user.email}<span className={styles.hint}>通过 Google 登录</span></> ],
     [ '会员编号', 'MEMBER NO.', `No. ${memberNo}` ],
-    [ '资料可见范围', 'VISIBILITY', <>新建资料默认展示用户名和获赞数<span className={styles.hint}>在「偷看别人 → 我的展示卡」查看或更改当前可见范围。</span></> ],
+    [ '资料可见范围', 'VISIBILITY', visibility ],
   ] as const;
 
   async function signOutEverywhere()
