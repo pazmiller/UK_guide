@@ -19,4 +19,6 @@
 .auth .link { justify-self: end; text-decoration: underline; text-underline-offset: 4px; }
 .auth small { font-size: 13px; color: #516076; }
 .auth [role=alert] { color: #a01e25; }
+.notice { padding: 10px 12px; background: #f3f0e7; border-left: 3px solid #c3323a; line-height: 1.65; }
+.notice strong { display: block; margin-top: 4px; }
 .auth :is(input,button):focus-visible { outline: 2px solid #c3323a; outline-offset: 3px; }
