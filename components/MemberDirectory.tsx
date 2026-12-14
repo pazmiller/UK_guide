@@ -8,6 +8,7 @@ import { members } from '@/lib/memberClient';
 import type { RestaurantIndex } from './MemberWorkspace';
 import type { useMemberGallery } from './MemberArt';
 import s from './MemberDirectory.module.css';
+import MemberFeedback from './MemberFeedback';
 
 type VisibilityProps = {
   userId: string; gallery: ReturnType<typeof useMemberGallery>; handle: string; close: () => void;
@@ -15,6 +16,7 @@ type VisibilityProps = {
 type Card = {
   id: string; handle: string; city: string; avatar: string | null;
   gender: string | null; seeking: string | null; likes: number; liked: boolean;
+  fists: number; bumped: boolean;
 };
 type Details = {
   background: string | null; art: string[];
@@ -25,13 +27,18 @@ const client = members!;
 
 export function MyLikes() {
   const [count, setCount] = useState<number>();
+  const [fists, setFists] = useState<number>();
   useEffect(() => {
+    void client.rpc('my_card_fists').then(({ data }) => {
+      if (typeof data === 'number') setFists(data);
+    });
     void client.rpc('my_card_likes').then(({ data }) => {
       if (typeof data === 'number') setCount(data);
     });
   }, []);
-  return count === undefined ? null : <span className={s.received} aria-label={'收到 ' + count + ' 个赞'}>
-    <Heart size={15} fill="currentColor" aria-hidden /> {count}
+  return count === undefined ? null : <span className={s.received}>
+    <Heart size={15} aria-label="收到的赞" fill="currentColor" /> {count}
+    {fists !== undefined && <span aria-label={'收到 ' + fists + ' 次碰拳'}>👊 {fists}</span>}
   </span>;
 }
 
@@ -54,7 +61,7 @@ export function VisibilityFields({value,change}:{value:Sharing;change:(patch:Par
     <label className={s.toggle}>允许其他会员在「偷看别人」中找到我
       <input type="checkbox" role="switch" checked={value.listed} onChange={e=>change({listed:e.target.checked})} />
     </label>
-    <p>{value.listed ? '设置 ID 后展示用户名、头像、城市、性别、寻找对象和获赞数。' : '已隐藏整张卡片，保留以下选择。'}</p>
+    <p>{value.listed ? '设置 ID 后展示用户名、头像、城市、性别、寻找对象、获赞和碰拳数。新点评默认展示，可在「收到的点评」中隐藏。' : '已隐藏整张卡片，保留以下选择。'}</p>
     <fieldset disabled={!value.listed}>
       <legend>允许其他会员查看</legend>
       {([['share_background','背景图'],['share_art','设定图'],['share_reviews','我的评价']] as const).map(([key,label])=>
@@ -111,6 +118,7 @@ function Detail({ id, restaurants }: { id: string; restaurants: RestaurantIndex 
   }, [id]);
   if (!detail) return <p role="status">{detail === null ? '卡片已隐藏或暂时不可用。' : '读取中…'}</p>;
   return <>
+    <MemberFeedback target={id} />
     {detail.background && <Image className={s.cover} unoptimized src={detail.background} alt="展示背景" width={800} height={320} />}
     {detail.art.map((src,i) => <Image className={s.art} key={i} unoptimized src={src} alt={'设定图 ' + (i+1)} width={800} height={600} />)}
     {detail.reviews?.map(review => <blockquote key={review.restaurant}>
@@ -126,6 +134,7 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
   const [results,setResults] = useState<Results>();
   const [error,setError] = useState('');
   const [selected,setSelected] = useState<Card>();
+  const [inbox,setInbox] = useState(false);
   const [pending,setPending] = useState('');
   const [loading,setLoading] = useState(true);
   useEffect(() => {
@@ -155,18 +164,21 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
     else setError('暂时没有可看的卡片。');
   }
 
-  async function toggle(card: Card) {
+  async function toggle(card: Card, action: 'liked' | 'bumped') {
     setPending(card.id);
     setError('');
-    const liked = !card.liked;
+    const enabled = !card[action];
+    const counter = action === 'liked' ? 'likes' : 'fists';
     function replace(next: Card) {
       setResults(prev => prev && {...prev,cards:prev.cards.map(c => c.id === next.id ? next : c)});
       setSelected(prev => prev?.id === next.id ? next : prev);
     }
-    replace({...card,liked,likes:card.likes + (liked ? 1 : -1)});
-    const {data,error} = await client.rpc('set_member_like',{target:card.id,liked});
-    replace(error ? card : {...card,liked,likes:data});
-    if (error) setError('点赞状态未能保存，请重试。');
+    const next = {...card,[action]:enabled};
+    replace({...next,[counter]:card[counter] + (enabled ? 1 : -1)});
+    const {data,error} = await client.rpc(action === 'liked' ? 'set_member_like' : 'set_member_fist',
+      {target:card.id,[action]:enabled});
+    replace(error ? card : {...next,[counter]:data});
+    if (error) setError('互动状态未能保存，请重试。');
     setPending('');
   }
 
@@ -181,11 +193,17 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
       {seeking && <small><b>寻找对象：</b>{seeking}</small>}
     </>;
   }
-  function heart(card: Card) {
-    return <button className={s.heart} aria-label={'给 @' + card.handle + ' 点赞'} aria-pressed={card.liked}
-      disabled={!!pending} onClick={() => toggle(card)}>
+  function reactions(card: Card) {
+    return <div className={s.reactions}>
+    <button className={s.heart} aria-label={'给 @' + card.handle + ' 点赞'} aria-pressed={card.liked}
+      disabled={!!pending} onClick={() => toggle(card,'liked')}>
       <Heart size={22} fill={card.liked ? 'currentColor' : 'none'} aria-hidden />{card.likes}
-    </button>;
+    </button>
+    <button className={s.heart} aria-label={'给 @' + card.handle + ' 碰拳'} aria-pressed={card.bumped}
+      disabled={!!pending} onClick={() => toggle(card,'bumped')}>
+      <i aria-hidden>👊</i>{card.fists}
+    </button>
+    </div>;
   }
 
   return <div className={s.directory}>
@@ -197,14 +215,16 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
         {results?.cities.map(city => <option key={city}>{city}</option>)}
       </select>
       <button disabled={loading || !results?.total} onClick={randomCard}><Shuffle size={16}/>随机偷看</button>
+      <button onClick={() => setInbox(true)}>收到的点评</button>
     </div>
+    {inbox && <Sheet title="收到的点评" close={() => setInbox(false)}><MemberFeedback target={null}/></Sheet>}
     {error && !selected && <p role="alert">{error} <button onClick={() => change({})}>刷新</button></p>}
     {loading ? <p role="status">正在翻找会员卡…</p> : results && <>
       {!results.cards.length && <p role="status">{filters.q || filters.city ? '没有匹配的会员。' : '还没有其他会员展示卡片。'}</p>}
       <div className={s.wall}>
         {results.cards.map(card => <article key={card.id}>
           <button className={s.person} aria-label={'查看 @' + card.handle} onClick={() => { setError(''); setSelected(card); }}>{identity(card)}</button>
-          <footer><span>CFFA UK</span>{heart(card)}</footer>
+          <footer><span>CFFA UK</span>{reactions(card)}</footer>
         </article>)}
       </div>
       {(results.total > 12 || filters.page_no > 0) && <div className={s.pages}>
@@ -214,7 +234,7 @@ export function MemberDirectory(props: { restaurants: RestaurantIndex; labels: R
       </div>}
     </>}
     {selected && <Sheet title={'@'+selected.handle} close={() => setSelected(undefined)}>
-      <div className={s.person}>{identity(selected)}{heart(selected)}</div>
+      <div className={s.person}>{identity(selected)}{reactions(selected)}</div>
       {error && <p role="alert">{error}</p>}
       <Detail id={selected.id} restaurants={props.restaurants} />
     </Sheet>}
