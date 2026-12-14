@@ -167,7 +167,7 @@ export default function MemberNavButton() {
   }
 
   const signedOut = email === null;
-  const label = signedOut ? '用 Google 登录' : '正在读取登录状态';
+  const label = signedOut ? '登录或注册' : '正在读取登录状态';
   async function handleSignIn() {
     if (busy || !signedOut) return;
     setBusy(true);
@@ -180,18 +180,25 @@ export default function MemberNavButton() {
   }
 
   return (
-    <div className="relative shrink-0">
+    <div ref={wrapper} className="relative shrink-0">
       <button
+        ref={trigger}
+        aria-expanded={open}
+        aria-controls={menuId}
         type="button"
         aria-label={label}
         title={label}
         disabled={busy || !signedOut}
-        onClick={handleSignIn}
+        onClick={() => setOpen(current => !current)}
         className={`${buttonClass} bg-white/45 hover:bg-white/75`}
       >
         <LogIn className="size-4" aria-hidden="true" />
         <span className="hidden lg:inline">登录</span>
       </button>
+      {open && <div id={menuId} className="absolute right-0 top-full mt-3 w-52 overflow-hidden rounded-2xl bg-[#FBFAF4] text-[#1D3557] shadow-lg">
+        <Link href="/member" onClick={()=>setOpen(false)} className={menuItem}>邮箱登录 / 注册</Link>
+        <button type="button" className={menuItem} disabled={busy} onClick={handleSignIn}>用 Google 登录</button>
+      </div>}
       <p role="status" className={error ? 'absolute right-0 top-full mt-2 w-max max-w-48 rounded-lg bg-white px-3 py-2 text-xs text-[#7F1D1D] shadow-lg' : 'sr-only'}>
         {error}
       </p>
