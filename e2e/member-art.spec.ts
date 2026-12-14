@@ -138,7 +138,7 @@ test('private member card: Chinese ID, compressed images and full artwork', asyn
     await page.mouse.up();
     await canvas.press('ArrowRight');
     await confirm.click();
-    await expect(modal.getByText(label + '已保存。')).toBeVisible();
+    await expect(modal.getByRole('status').filter({hasText:label + '已保存。'})).toBeVisible();
     if (!index) await expect(thumbnail).toHaveCount(1);
   }
   expect(frames[first]).toMatchObject({ zoom: 4, x: expect.any(Number) });

@@ -1,0 +1,22 @@
+.auth {
+  width: min(100%, 420px);
+  color: #1d3557;
+  background: #fbfaf4;
+  border: 1px solid #1d3557;
+  border-top: 4px solid #c3323a;
+  padding: clamp(14px, 3vw, 24px);
+  margin: 14px 0 18px;
+  font-size: 14px;
+}
+.auth fieldset, .auth label { display: grid; min-width: 0; gap: 12px; }
+.auth label { gap: 5px; font-weight: 600; }
+.auth input { width: 100%; min-width: 0; background: white; border: 1px solid #516076; padding: 9px; font-size: 16px; font-weight: 400; }
+.auth button { min-height: 44px; cursor: pointer; font-weight: 600; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px dashed #516076; }
+.tabs button[aria-pressed=true] { color: #c3323a; box-shadow: inset 0 -3px #c3323a; }
+.auth .submit { background: #1d3557; color: white; }
+.auth button:disabled { opacity: .6; cursor: wait; }
+.auth .link { justify-self: end; text-decoration: underline; text-underline-offset: 4px; }
+.auth small { font-size: 13px; color: #516076; }
+.auth [role=alert] { color: #a01e25; }
+.auth :is(input,button):focus-visible { outline: 2px solid #c3323a; outline-offset: 3px; }

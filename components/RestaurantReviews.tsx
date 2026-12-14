@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Send, Star } from 'lucide-react';
 import { members } from '@/lib/memberClient';
+import MemberEmailAuth from './MemberEmailAuth';
 
 type Review = { author: string; body: string; rating_steps: number | null };
 
@@ -120,11 +121,14 @@ export default function RestaurantReviews({ restaurant }: { restaurant: string }
         <Send className="size-4" aria-hidden="true" />
         {busy ? '正在保存…' : own ? '更新评价' : '公开发表评价'}
       </button>
-    </form> : <button type="button" className={`mt-3 ${actionButton}`} onClick={async () => {
+    </form> : <><button type="button" className={`mt-3 ${actionButton}`} onClick={async () => {
       sessionStorage.setItem('member-return', location.href);
       const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/member/callback' } });
       if (error) setNotice('暂时无法登录，请稍后重试。');
-    }}>用 Google 登录并评价</button>}
+    }}>用 Google 登录并评价</button>
+    <details className="mt-3"><summary className="cursor-pointer font-semibold">邮箱登录 / 注册</summary>
+      <MemberEmailAuth />
+    </details></>}
     <p role="status" className="text-sm">{notice}</p>
   </section>;
 }

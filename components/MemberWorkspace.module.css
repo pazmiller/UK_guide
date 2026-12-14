@@ -79,6 +79,14 @@
 .tile p { font-size: 11px; overflow-wrap: anywhere; }
 .pick { position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: 6px; width: 100%; height: clamp(88px, 15vh, 136px); background: var(--card); border: 1px dashed var(--rule); font-size: 13px; cursor: pointer; }
 .pick:has(img) { border: 0; }
+.tile:first-child .pick {
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--card);
+  outline-offset: -4px;
+  box-shadow: 0 3px var(--red);
+  font-weight: 600;
+}
+.tile:first-child .pick:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .pick img + span { position: absolute; bottom: 0; inset-inline: 0; background: #142b48dd; color: white; padding: 4px 0; font-size: 12px; }
 .remove { position: absolute; top: 3px; right: 3px; background: var(--ink); color: white; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; }
 .remove:hover { background: var(--red); }

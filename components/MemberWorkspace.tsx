@@ -7,6 +7,7 @@ import { MemberDirectory, MyLikes, VisibilityFields, VisibilityDialog } from './
 import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
+import MemberEmailAuth from './MemberEmailAuth';
 import styles from './MemberWorkspace.module.css';
 import { MemberArt, MemberBackground, MemberImageFields, useMemberGallery } from './MemberArt';
 import { cardImages, defaults } from '@/lib/memberPreviews';
@@ -81,6 +82,7 @@ export default function MemberWorkspace( { restaurants }: { restaurants: Restaur
     return (
       <Shell art={<CardIllustration />}>
         <p className={styles.lede}>登录后可以看到你投过的稿和审核进度、写过的餐厅评价，也可以设置自己的会员资料。</p>
+        <MemberEmailAuth />
         <button type="button" className={styles.action} onClick={async () =>
         {
           setNotice( '' );
@@ -643,7 +645,7 @@ function Settings( { user, memberNo, onClose, visibility }: { user: User; member
   const [ busy, setBusy ] = useState( false );
   const [ notice, setNotice ] = useState( '' );
   const rows = [
-    [ '登录账号', 'ACCOUNT', <>{user.email}<span className={styles.hint}>通过 Google 登录</span></> ],
+    [ '登录账号', 'ACCOUNT', <>{user.email}<span className={styles.hint}>{user.app_metadata?.providers?.map((p:string)=>p==='email'?'邮箱':p==='google'?'Google':p).join(' / ')}</span></> ],
     [ '会员编号', 'MEMBER NO.', `No. ${memberNo}` ],
     [ '资料可见范围', 'VISIBILITY', visibility ],
   ] as const;
