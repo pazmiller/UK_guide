@@ -35,7 +35,12 @@ for (const flow of ['signup','recover','login']) {
     });
     await page.setViewportSize({width:375,height:812});
     await page.goto('/member');
+    const google = page.getByRole('button',{name:'用 Google 登录',exact:true});
+    await expect(google).toBeVisible();
+    await expect(google.locator('span')).toHaveCSS('background-size','40px 40px');
+    await expect(google.locator('svg')).toHaveCount(0);
     await page.getByRole('button',{name:'登录或注册'}).click();
+    await expect(google).toHaveCount(2);
     await page.getByRole('link',{name:'邮箱登录 / 注册'}).click();
     const form = page.locator('form').filter({has:page.getByPlaceholder('you@example.com')});
     await form.getByPlaceholder('you@example.com').fill(email);
@@ -43,6 +48,7 @@ for (const flow of ['signup','recover','login']) {
       await form.getByText('忘记密码？').click();
       await form.getByText('发送重置邮件').click();
       await expect(form.getByRole('status')).toContainText('密码重置');
+      await expect(form.getByRole('status')).not.toContainText('Spam');
     } else {
       if (flow==='signup') {
         await form.getByText('注册账号').click();
@@ -59,7 +65,11 @@ for (const flow of ['signup','recover','login']) {
       }
       await form.getByLabel('密码',{exact:true}).fill(password);
       await form.locator('button[type=submit]').click();
-      if (flow==='signup') await expect(form.getByRole('status')).toContainText('验证邮件');
+      if (flow==='signup') {
+        await expect(form.getByRole('status')).toContainText('Spam 垃圾邮箱');
+        await page.getByRole('button',{name:'用 Google 登录',exact:true}).scrollIntoViewIfNeeded();
+        await page.screenshot({path:test.info().outputPath('signup-notice.png')});
+      }
     }
     if (flow!=='login') await page.goto('/member/callback?code=mock');
     if (flow==='recover') {

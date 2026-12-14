@@ -8,6 +8,7 @@ import type { User } from '@supabase/supabase-js';
 import { MEMBER_PANEL_EVENT, memberAuthHeader, members, signInMember, type MemberPanel } from '@/lib/memberClient';
 import { RatingStar } from './RestaurantReviews';
 import MemberEmailAuth from './MemberEmailAuth';
+import GoogleSignInButton from './GoogleSignInButton';
 import styles from './MemberWorkspace.module.css';
 import { MemberArt, MemberBackground, MemberImageFields, useMemberGallery } from './MemberArt';
 import { cardImages, defaults } from '@/lib/memberPreviews';
@@ -83,13 +84,11 @@ export default function MemberWorkspace( { restaurants }: { restaurants: Restaur
       <Shell art={<CardIllustration />}>
         <p className={styles.lede}>登录后可以看到你投过的稿和审核进度、写过的餐厅评价，也可以设置自己的会员资料。</p>
         <MemberEmailAuth />
-        <button type="button" className={styles.action} onClick={async () =>
+        <GoogleSignInButton className="w-full max-w-[420px]" onClick={async () =>
         {
           setNotice( '' );
           if ( await signInMember() ) setNotice( '暂时无法登录，请稍后重试。' );
-        }}>
-          用 Google 登录 <ArrowUpRight aria-hidden="true" />
-        </button>
+        }} />
         <p role="status" className={styles.status}>{notice}</p>
       </Shell>
     );

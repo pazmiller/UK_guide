@@ -104,7 +104,10 @@ export default function MemberEmailAuth({ recoveryUser }: { recoveryUser?: strin
         <label>确认密码<input name="confirm" type="password" autoComplete="new-password" required/></label>
       </>}
       {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status" className={styles.notice}>
+        {notice}
+        {mode === 'signup' && <strong>请检查 Spam 垃圾邮箱，验证邮件有可能发到那里去了。</strong>}
+      </p>}
       <button type="submit" className={styles.submit}>{busy?'处理中…':mode==='signup'?'注册并验证邮箱':mode==='login'?'登录':labels[mode]}</button>
       {mode !== 'reset' && <button type="button" className={styles.link}
         onClick={()=>switchMode(mode==='login'?'forgot':'login')}>{mode==='login'?'忘记密码？':'返回登录'}</button>}
