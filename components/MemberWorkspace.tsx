@@ -19,6 +19,7 @@ export type RestaurantIndex = Record<string, { name: string; place: string; href
 type Stage = 'pending' | 'processing' | 'live' | 'closed' | 'unknown';
 type Upload = { issue_number: number; type: string; intent: string; name: string; city: string; created_at: string; stage: Stage };
 type MyReview = { restaurant: string; body: string; rating_steps: number | null; created_at: string };
+type HistoricalReview = { source_key: string; title: string; context: string; href: string; body: string; rating_steps: number | null };
 type Profile = { handle: string; gender: string; seeking: string; contact_kind: string; contact: string };
 type Tab = 'uploads' | 'reviews' | 'directory';
 
@@ -133,6 +134,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   // undefined = loading, null = failed to load
   const [ uploads, setUploads ] = useState<Upload[] | null | undefined>( undefined );
   const [ reviews, setReviews ] = useState<MyReview[] | null | undefined>( undefined );
+  const [ reviewHistory, setReviewHistory ] = useState<HistoricalReview[] | null | undefined>( undefined );
   const [ saved, setSaved ] = useState<Profile | null | undefined>( undefined );
   const [ hasProfileRow, setHasProfileRow ] = useState( false );
   const [ visibilityOpen, setVisibilityOpen ] = useState(false);
@@ -156,6 +158,9 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
       flagSetup( body?.code );
       if ( live ) setUploads( response?.ok ? body?.items ?? null : null );
     } )();
+    void client.from( 'member_review_history' ).select( 'source_key,title,context,href,body,rating_steps' )
+      .eq( 'author', user.id ).order( 'source_key' )
+      .then( ( { data, error } ) => { if ( live ) setReviewHistory( error ? null : data ); } );
     void client.from( 'restaurant_reviews' ).select( 'restaurant,body,rating_steps,created_at' )
       .eq( 'author', user.id ).order( 'created_at', { ascending: false } )
       .then( ( { data, error } ) => { flagSetup( error?.code ); if ( live ) setReviews( error ? null : data ); } );
@@ -201,7 +206,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   const memberNo = user.id.slice( 0, 6 ).toUpperCase();
   const tabs: { id: Tab; count: ReactNode; label: string; en: string }[] = [
     { id: 'uploads', count: uploads ? String( uploads.length ) : '–', label: '我的投稿', en: 'CONTRIBUTIONS' },
-    { id: 'reviews', count: reviews ? String( reviews.length ) : '–', label: '我的评价', en: 'REVIEWS' },
+    { id: 'reviews', count: reviews && reviewHistory ? String( reviews.length + reviewHistory.length ) : '–', label: '我的评价', en: 'REVIEWS' },
     { id: 'directory', count: <Eye aria-hidden size="1em" />, label: '偷看别人', en: 'MEMBERS' },
   ];
 
@@ -262,7 +267,7 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
             <span>CFFA UK</span>
           </div>
           {tab === 'uploads' && <Uploads items={uploads} />}
-          {tab === 'reviews' && <Reviews items={reviews} restaurants={restaurants} />}
+          {tab === 'reviews' && <Reviews items={reviews} history={reviewHistory} restaurants={restaurants} />}
           {tab === 'directory' && <MemberDirectory restaurants={restaurants} labels={Object.fromEntries([...GENDERS, ...SEEKING])} />}
         </section>
       </div>
@@ -463,27 +468,36 @@ function Uploads( { items }: { items: Upload[] | null | undefined } )
   );
 }
 
-function Reviews( { items, restaurants }: { items: MyReview[] | null | undefined; restaurants: RestaurantIndex } )
+function Reviews( { items, history, restaurants }: { items: MyReview[] | null | undefined; history: HistoricalReview[] | null | undefined; restaurants: RestaurantIndex } )
 {
-  if ( items === undefined ) return <p role="status" className={styles.status}>正在读取评价…</p>;
-  if ( items === null ) return <p role="alert" className={styles.status}>暂时无法读取评价，请稍后刷新。</p>;
-  if ( !items.length )
+  if ( items === undefined || history === undefined ) return <p role="status" className={styles.status}>正在读取评价…</p>;
+  if ( items && history && !items.length && !history.length )
   {
     return <Empty kicker="NO REVIEWS YET" text="在餐厅详情里写下的「食客留言」会集中出现在这里。" href="/london/restaurants" action="找家餐厅" />;
   }
+  const comments = (items ?? []).map( item => {
+    const [ hint, slug = '' ] = item.restaurant.split( ':' );
+    const known = restaurants[item.restaurant];
+    return {
+      ...item, key: item.restaurant, title: known?.name ?? slug.replace( /-/g, ' ' ), href: known?.href,
+      meta: `${known?.place ?? decodeURIComponent( hint )} · ${formatDate( item.created_at )}`, action: '去修改',
+    };
+  } );
+  const archived = (history ?? []).map( item => ( {
+    ...item, key: 'history/' + item.source_key, meta: `历史评价 · 仅本人可见 · ${item.context}`, action: '查看原文',
+  } ) );
   return (
+    <>
+    {(!items || !history) && <p role="alert" className={styles.status}>部分评价暂时无法读取，请稍后刷新。</p>}
     <ul className={styles.reviews}>
-      {items.map( item =>
+      {[ ...comments, ...archived ].map( item =>
       {
-        const [ hint, slug = '' ] = item.restaurant.split( ':' );
-        const known = restaurants[ item.restaurant ];
-        const name = known?.name ?? slug.replace( /-/g, ' ' );
         return (
-          <li key={item.restaurant} className={styles.review}>
+          <li key={item.key} className={styles.review}>
             <div className={styles.reviewHead}>
               <div>
-                <h2>{known ? <Link href={known.href}>{name}</Link> : name}</h2>
-                <p className={styles.meta}>{known?.place ?? decodeURIComponent( hint )} · {formatDate( item.created_at )}</p>
+                <h2>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</h2>
+                <p className={styles.meta}>{item.meta}</p>
               </div>
               {item.rating_steps !== null && (
                 <p className={styles.rating}>
@@ -493,11 +507,12 @@ function Reviews( { items, restaurants }: { items: MyReview[] | null | undefined
               )}
             </div>
             <blockquote className={styles.quote}>{item.body}</blockquote>
-            {known && <Link href={known.href} className={styles.textLink}>去修改 <ArrowUpRight aria-hidden="true" /></Link>}
+            {item.href && <Link href={item.href} className={styles.textLink}>{item.action} <ArrowUpRight aria-hidden="true" /></Link>}
           </li>
         );
       } )}
     </ul>
+    </>
   );
 }
 
