@@ -224,18 +224,19 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
 
   return (
     <div className={styles.workspace}>
-      <div className={styles.container}>
+      <div className={`${styles.container} ${styles.profileLayout}`}>
         {setupNeeded && (
           <p role="alert" className={styles.devNote}>
             开发提示：Supabase 还缺数据库迁移。请在 SQL Editor 依次执行 <code>002_restaurant_review_ratings.sql</code> 和 <code>003_member_workspace.sql</code>（见 docs/restaurant-reviews.md）。正式环境不会显示这条。
           </p>
         )}
         <header className={gallery.background.url ? `${styles.masthead} ${styles.personal}` : styles.masthead}>
-          <MemberBackground slot={gallery.background} />
+          {gallery.background.url && <MemberBackground key={gallery.background.url} slot={gallery.background} userId={user.id} />}
           <h1 className="sr-only">我的档案</h1>
           <MemberCard userId={user.id} avatar={gallery.avatar.url} profile={saved} memberNo={memberNo} onEdit={() => openPanel( 'edit' )} notice={notice} />
         </header>
 
+        <MemberArt art={gallery.art} />
         <div role="tablist" aria-label="档案分区" className={styles.index}>
           {tabs.map( ( item, index ) => (
             <button
@@ -264,7 +265,6 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
           {tab === 'reviews' && <Reviews items={reviews} restaurants={restaurants} />}
           {tab === 'directory' && <MemberDirectory restaurants={restaurants} labels={Object.fromEntries([...GENDERS, ...SEEKING])} />}
         </section>
-        <MemberArt art={gallery.art} />
       </div>
 
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="member-panel-title">

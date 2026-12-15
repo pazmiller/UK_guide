@@ -15,6 +15,7 @@ const slots = {
   'member-backgrounds': { label: '背景图', limit: 1_500_000, edge: 3200 },
 };
 type Bucket = keyof typeof slots;
+const backgroundKey = (id: string) => 'member-background:v1:' + id;
 
 async function decode(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12_000_000)
@@ -134,6 +135,9 @@ function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: 
             metadata: bucket !== 'member-avatars' ? { frame: crop } : undefined })
         : await store.remove([path]);
       if (result.error) throw new Error(label + '未能保存，请检查连接后重试。');
+      if (bucket === 'member-backgrounds') {
+        try { localStorage.removeItem(backgroundKey(userId)); } catch { /* Session only. */ }
+      }
       if (bucket === 'member-avatars') {
         window.dispatchEvent(new CustomEvent(MEMBER_AVATAR_EVENT, { detail: { userId, blob } }));
       }
@@ -156,15 +160,70 @@ function useMemberImage(userId: string, frames: Frames, bucket: Bucket, index?: 
 type Slot = ReturnType<typeof useMemberImage>;
 type Gallery = ReturnType<typeof useMemberGallery>;
 
-function FramedImage({ slot }: { slot: Slot }) {
-  const position = `${slot.frame.x * 100}% ${slot.frame.y * 100}%`;
+function FramedImage({ slot, frame = slot.frame }: { slot: Slot; frame?: Frame }) {
+  const position = `${frame.x * 100}% ${frame.y * 100}%`;
   return <Image unoptimized fill src={slot.url} alt="" style={{
-    objectFit: 'cover', objectPosition: position, transformOrigin: position, transform: `scale(${slot.frame.zoom})`,
+    objectFit: 'cover', objectPosition: position, transformOrigin: position, transform: `scale(${frame.zoom})`,
   }} />;
 }
 
-export function MemberBackground({ slot }: { slot: Slot }) {
-  return slot.url ? <div className={styles.backdrop} aria-hidden="true"><FramedImage slot={slot} /></div> : null;
+export function MemberBackground({ slot, userId }: { slot: Slot; userId: string }) {
+  const [editing, setEditing] = useState(false);
+  const [frame, setFrame] = useState(() => {
+    try {
+      const saved = localStorage.getItem(backgroundKey(userId));
+      if (saved) return readFrame(JSON.parse(saved));
+    } catch { /* Use the uploaded framing. */ }
+    return slot.frame;
+  });
+  const drag = useRef<{ id: number; x: number; y: number; dx: number; dy: number; start: Frame } | null>(null);
+  const surface = useRef<HTMLDivElement>(null);
+
+  function toggle() {
+    if (editing) {
+      try { localStorage.setItem(backgroundKey(userId), JSON.stringify(frame)); } catch { /* Session only. */ }
+    } else surface.current?.focus({preventScroll: true});
+    setEditing(!editing);
+  }
+
+  return <>
+    <div className={styles.backdrop} aria-hidden="true"><FramedImage slot={slot} frame={frame} /></div>
+    <div ref={surface} className={styles.panSurface} role="group" aria-label="拖动背景图，或用方向键移动"
+      tabIndex={editing ? 0 : -1} data-active={editing}
+      onPointerDown={e => {
+        if (!editing || !e.isPrimary || e.button !== 0) return;
+        const img = e.currentTarget.previousElementSibling?.querySelector('img');
+        if (!img?.naturalWidth) return;
+        const {width, height} = e.currentTarget.getBoundingClientRect();
+        const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight) * frame.zoom;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: frame,
+          dx: img.naturalWidth * scale - width, dy: img.naturalHeight * scale - height };
+      }}
+      onPointerMove={e => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        setFrame(readFrame({ zoom: d.start.zoom,
+          x: d.dx > 0.01 ? d.start.x - (e.clientX - d.x) / d.dx : d.start.x,
+          y: d.dy > 0.01 ? d.start.y - (e.clientY - d.y) / d.dy : d.start.y }));
+      }}
+      onLostPointerCapture={() => { drag.current = null; }}
+      onKeyDown={e => {
+        if (!editing || !e.key.startsWith('Arrow')) return;
+        e.preventDefault();
+        setFrame(readFrame({ zoom: frame.zoom,
+          x: frame.x + (e.key === 'ArrowLeft' ? .05 : e.key === 'ArrowRight' ? -.05 : 0),
+          y: frame.y + (e.key === 'ArrowUp' ? .05 : e.key === 'ArrowDown' ? -.05 : 0) }));
+      }} />
+    <div className={styles.backgroundTools}>
+      {editing && <>
+        <input type="range" aria-label="背景图缩放" min="1" max="4" step=".01" value={frame.zoom}
+          onChange={e => setFrame({...frame, zoom: e.target.valueAsNumber})} />
+        <button type="button" onClick={() => setFrame(slot.frame)}>复位</button>
+      </>}
+      <button type="button" onClick={toggle}>{editing ? '完成' : '调整背景'}</button>
+    </div>
+  </>;
 }
 
 function ImageField({ slot, onSaved, sync }: { slot: Slot; sync: Gallery['sync']; onSaved: () => void }) {

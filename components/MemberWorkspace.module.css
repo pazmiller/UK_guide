@@ -47,7 +47,15 @@
 .avatar { width: 100%; height: auto; aspect-ratio: 1; background: var(--paper); }
 .workspace:has(.personal) { overflow-x: clip; }
 .personal { position: relative; isolation: isolate; }
-.backdrop { position: absolute; inset: -128px auto 0 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; z-index: -1; }
+.backdrop, .panSurface { position: absolute; inset: -128px auto 0 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; z-index: -1; }
+.backdrop { pointer-events: none; }
+.panSurface { pointer-events: none; }
+.panSurface[data-active=true] { pointer-events: auto; cursor: grab; touch-action: none; }
+.panSurface:active { cursor: grabbing; }
+.panSurface:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.backgroundTools { position: absolute; right: 0; top: 0; display: flex; align-items: center; background: var(--ink); color: var(--card); font-size: 13px; z-index: 1; }
+.backgroundTools button { padding-inline: 12px; min-height: 44px; cursor: pointer; }
+.backgroundTools input { width: min(33vw, 140px); margin-left: 12px; accent-color: var(--card); }
 .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, var(--paper)); }
 .stack { display: block; position: relative; width: min(92%, 410px); aspect-ratio: 2; margin: 48px 0 12px; cursor: zoom-in; isolation: isolate; }
 .cover { position: absolute; inset: 0; overflow: hidden; background: var(--card); border: 5px solid var(--card); box-shadow: 0 1px 6px #10243b50; }
@@ -251,10 +259,23 @@
   .reviews { grid-template-columns: 1fr; }
 }
 
+@media (min-width: 641px) {
+  .profileLayout { display: flex; flex-direction: column; }
+  .stack { order: 1; }
+  .personal { padding-top: 48px; }
+}
+
 @media (max-width: 640px) {
   .workspace { padding-block: 104px 72px; }
   .container { width: calc(100% - 40px); }
   .masthead { gap: 24px; padding-bottom: 28px; }
+  .personal { padding-top: calc(50vw - 55px); justify-content: center; }
+  .backdrop, .panSurface { top: -24px; bottom: auto; height: 50vw; }
+  .backdrop::after { background: none; }
+  .personal .cardWrap { --travel: 24px; }
+  .stack { width: min(89%, 310px); aspect-ratio: 1.55; margin: -32px auto 32px; left: -5px; }
+  .cover img { object-fit: contain !important; transform: none !important; height: calc(100% - 27px) !important; }
+  .cover span { right: auto; left: 0; padding: 4px 10px; }
   .cardWrap { --travel: 80px; flex-basis: min(100%, max(288px, 86%)); }
   .cardBand { font-size: 10px; letter-spacing: .06em; }
   .grip { gap: 4px; padding: 0 6px; }
