@@ -174,14 +174,34 @@ test('private member card: Chinese ID, compressed images and full artwork', asyn
   }
   await page.setViewportSize({width: 375, height: 812});
   const stack = page.getByRole('button', { name: '浏览设定图，共 3 张' });
-  await expect(stack.locator('img').first()).toHaveCSS('transform', 'matrix(4, 0, 0, 4, 0, 0)');
-  await expect(page.locator('main header > [aria-hidden=true] img')).toBeVisible();
+  await expect(stack.locator('img').first()).toHaveCSS('object-fit', 'contain');
+  await expect(stack.locator('img').first()).toHaveCSS('transform', 'none');
+  const background = page.locator('main header > [aria-hidden=true] img');
+  await expect(background).toHaveCSS('height', '187.5px');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', {name:'调整背景'}).click();
+  await page.getByLabel('背景图缩放').press('End');
+  const surface = page.getByRole('group', {name:/拖动背景图/});
+  const initial = await background.evaluate(el => getComputedStyle(el).objectPosition);
+  const y = Math.round((await surface.boundingBox())!.y + 100);
+  for (const [type, x] of [['touchStart', 180], ['touchMove', 245], ['touchEnd', 0]] as const) {
+    await touch.send('Input.dispatchTouchEvent', {type, touchPoints: x ? [{x, y}] : []});
+  }
+  await expect(background).not.toHaveCSS('object-position', initial);
+  const movedPosition = await background.evaluate(el => getComputedStyle(el).objectPosition);
+  await page.getByRole('button', {name:'完成', exact:true}).click();
+  await page.reload();
+  await expect(background).toHaveCSS('object-position', movedPosition);
+  await page.getByRole('button', {name:'调整背景'}).click();
+  await page.getByRole('button', {name:'复位', exact:true}).click();
+  await expect(background).toHaveCSS('object-position', initial);
+  await page.getByRole('button', {name:'完成', exact:true}).click();
   await stack.locator('img').evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())));
   await expect(page.getByText(/MY FILE/)).toHaveCount(0);
   for (const tab of ['我的评价', '我的投稿']) {
     await page.getByRole('tab', { name: new RegExp(tab) }).click();
-    const panel = (await page.getByRole('tabpanel').boundingBox())!;
-    expect((await stack.boundingBox())!.y).toBeGreaterThan(panel.y + panel.height);
+    const gallery = (await stack.boundingBox())!;
+    expect(gallery.y + gallery.height).toBeLessThan((await page.getByRole('tablist').boundingBox())!.y);
   }
   await page.screenshot({path: test.info().outputPath('mobile.png'), fullPage: true});
   await stack.click();
@@ -200,6 +220,7 @@ test('private member card: Chinese ID, compressed images and full artwork', asyn
   const avatar = 'member-avatars/' + id + '/image.webp';
   const previous = images.get(avatar);
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(stack.locator('img').first()).toHaveCSS('transform', 'matrix(4, 0, 0, 4, 0, 0)');
   await grip.scrollIntoViewIfNeeded();
   await grip.hover();
   await page.mouse.down();
