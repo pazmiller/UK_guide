@@ -16,16 +16,16 @@ import Image from 'next/image';
 
 export type RestaurantIndex = Record<string, { name: string; place: string; href: string }>;
 
-type Stage = 'pending' | 'processing' | 'live' | 'closed' | 'unknown';
-type Upload = { issue_number: number; type: string; intent: string; name: string; city: string; created_at: string; stage: Stage };
+type Stage = 'pending' | 'processing' | 'merged' | 'deployment-failed' | 'live' | 'closed' | 'unknown';
+type Upload = { receipt: string; issue_number: number | null; type: string; intent: string; name: string; city: string; created_at: string; stage: Stage };
 type MyReview = { restaurant: string; body: string; rating_steps: number | null; created_at: string };
-type HistoricalReview = { source_key: string; title: string; context: string; href: string; body: string; rating_steps: number | null };
+type HistoricalReview = { source_key: string; title: string; context: string; href: string; body: string; rating_steps: number | null; image_paths?: string[] };
 type Profile = { handle: string; gender: string; seeking: string; contact_kind: string; contact: string };
 type Tab = 'uploads' | 'reviews' | 'directory';
 
 const TYPE_LABELS: Record<string, string> = { restaurant: '餐厅', attraction: '景点', avoid: '避雷', tip: '小贴士', university: '大学' };
 const INTENT_LABELS: Record<string, string> = { add: '新增', update: '修改', closure: '已关门', image: '补图', other: '其他' };
-const STAGE_LABELS: Record<Stage, string> = { pending: '待审核', processing: '整理中', live: '已上线', closed: '未采纳', unknown: '状态待查' };
+const STAGE_LABELS: Record<Stage, string> = { pending: '待审核', processing: '整理中', merged: '已合并 · 上线待核实', 'deployment-failed': '部署失败', live: '已上线', closed: '未采纳', unknown: '状态待查' };
 const GENDERS = [ [ 'male', '男' ], [ 'female', '女' ], [ 'nonbinary', '非二元' ], [ 'femboi', 'femboi' ], [ 'protogen', 'protogen' ], [ 'other', '其他' ], [ 'private', '不透露' ] ] as const;
 const SEEKING = [ [ 'yes', '在找' ], [ 'open', '随缘' ], [ 'no', '暂不' ], [ 'taken', '已有对象' ] ] as const;
 const CONTACT_KINDS = [ [ 'wechat', '微信' ], [ 'qq', 'QQ' ], [ 'telegram', 'Telegram' ], [ 'discord', 'Discord' ], [ 'email', '邮箱' ], [ 'other', '其他' ] ] as const;
@@ -151,16 +151,23 @@ function SignedInWorkspace( { user, restaurants }: { user: User; restaurants: Re
   {
     let live = true;
     const flagSetup = ( code?: string ) => { if ( live && needsMigration( code ) ) setSetupNeeded( true ); };
+    async function readHistory() {
+      const {data, error} = await client.from('member_review_history').select('source_key,title,context,href,body,rating_steps,image_paths')
+        .eq('author', user.id).order('source_key');
+      if (live) setReviewHistory(error ? null : data);
+    }
+    const initialHistory = readHistory();
     void ( async () =>
     {
       const response = await fetch( '/api/member/contributions', { headers: await memberAuthHeader() } ).catch( () => null );
-      const body = response ? await response.json().catch( () => null ) as { items?: Upload[]; code?: string } | null : null;
+      const body = response ? await response.json().catch( () => null ) as { items?: Upload[]; code?: string; refreshed?: boolean } | null : null;
       flagSetup( body?.code );
       if ( live ) setUploads( response?.ok ? body?.items ?? null : null );
+      if (body?.refreshed) {
+        await initialHistory;
+        if (live) await readHistory();
+      }
     } )();
-    void client.from( 'member_review_history' ).select( 'source_key,title,context,href,body,rating_steps' )
-      .eq( 'author', user.id ).order( 'source_key' )
-      .then( ( { data, error } ) => { if ( live ) setReviewHistory( error ? null : data ); } );
     void client.from( 'restaurant_reviews' ).select( 'restaurant,body,rating_steps,created_at' )
       .eq( 'author', user.id ).order( 'created_at', { ascending: false } )
       .then( ( { data, error } ) => { flagSetup( error?.code ); if ( live ) setReviews( error ? null : data ); } );
@@ -448,7 +455,7 @@ function Uploads( { items }: { items: Upload[] | null | undefined } )
     <>
       <ol className={styles.ledger}>
         {items.map( item => (
-          <li key={item.issue_number} className={styles.entry}>
+          <li key={item.receipt} className={styles.entry}>
             <time dateTime={item.created_at} className={styles.date}>{formatDate( item.created_at )}</time>
             <div className={styles.entryMain}>
               <h2>{item.name}</h2>
@@ -456,7 +463,7 @@ function Uploads( { items }: { items: Upload[] | null | undefined } )
                 {[ TYPE_LABELS[ item.type ] ?? item.type, item.city, INTENT_LABELS[ item.intent ] ?? item.intent ].filter( Boolean ).join( ' · ' )}
               </p>
             </div>
-            <span className={styles.stamp} data-stage={item.stage}>{STAGE_LABELS[ item.stage ]}</span>
+            <span className={styles.stamp} data-stage={item.stage}>{item.issue_number ? STAGE_LABELS[ item.stage ] : '待确认送达'}</span>
           </li>
         ) )}
       </ol>
@@ -473,18 +480,18 @@ function Reviews( { items, history, restaurants }: { items: MyReview[] | null | 
   if ( items === undefined || history === undefined ) return <p role="status" className={styles.status}>正在读取评价…</p>;
   if ( items && history && !items.length && !history.length )
   {
-    return <Empty kicker="NO REVIEWS YET" text="在餐厅详情里写下的「食客留言」会集中出现在这里。" href="/london/restaurants" action="找家餐厅" />;
+    return <Empty kicker="NO REVIEWS YET" text="这里会显示你的「食客留言」，以及登录后提交并已上线的投稿。" href="/london/restaurants" action="找家餐厅" />;
   }
   const comments = (items ?? []).map( item => {
     const [ hint, slug = '' ] = item.restaurant.split( ':' );
     const known = restaurants[item.restaurant];
     return {
-      ...item, key: item.restaurant, title: known?.name ?? slug.replace( /-/g, ' ' ), href: known?.href,
+      ...item, key: item.restaurant, title: known?.name ?? slug.replace( /-/g, ' ' ), href: known?.href, image_paths: [],
       meta: `${known?.place ?? decodeURIComponent( hint )} · ${formatDate( item.created_at )}`, action: '去修改',
     };
   } );
   const archived = (history ?? []).map( item => ( {
-    ...item, key: 'history/' + item.source_key, meta: `历史评价 · 仅本人可见 · ${item.context}`, action: '查看原文',
+    ...item, key: 'history/' + item.source_key, meta: `历史评价 · 仅本人可见 · ${item.context}`, action: item.href.startsWith('https://github.com/') ? '查看上线改动' : '查看原文',
   } ) );
   return (
     <>
@@ -507,6 +514,11 @@ function Reviews( { items, history, restaurants }: { items: MyReview[] | null | 
               )}
             </div>
             <blockquote className={styles.quote}>{item.body}</blockquote>
+            {!!item.image_paths?.length && <div className="flex flex-wrap gap-2">
+              {item.image_paths.map((path, i) => <a key={path} href={path}>
+                <Image src={path} unoptimized width={64} height={64} className="size-16 object-cover" alt={`查看投稿图片 ${i+1}`} />
+              </a>)}
+            </div>}
             {item.href && <Link href={item.href} className={styles.textLink}>{item.action} <ArrowUpRight aria-hidden="true" /></Link>}
           </li>
         );

@@ -3,7 +3,7 @@ import { contributionRequestSchema, contributionSubmissionSchema } from '@/lib/c
 import { createContributionIssue } from '@/lib/server/githubApp';
 import { getContributionEntries } from '@/lib/server/contributionEntries';
 import { validateExistingEdit } from '@/lib/contributions/existing';
-import { memberClientFor } from '@/lib/server/memberSupabase';
+import { memberClientFor, memberWriter } from '@/lib/server/memberSupabase';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -111,26 +111,38 @@ export async function POST( request: NextRequest )
       discloseSubmitterName: false,
     } ),
   } );
+  let receipt: string | undefined;
+  if ( request.headers.has('authorization') ) {
+    try {
+      const member = memberClientFor(request);
+      const user = (await member?.auth.getUser())?.data.user;
+      if (!user) return NextResponse.json({ error: '登录已失效，请重新登录后投稿。' }, { status: 401 });
+      const { data, error } = await memberWriter().from('member_contributions').insert({
+        author: user.id, verified: true, type: submission.type, intent: submission.intent,
+        name: submission.name, city: submission.city,
+      }).select('receipt').single();
+      if (error || !data?.receipt) throw new Error('Could not reserve contribution');
+      receipt = data.receipt;
+    } catch {
+      return NextResponse.json({ error: '暂时无法关联会员账号，尚未提交，请稍后重试。' }, { status: 503 });
+    }
+  }
   try
   {
-    const issue = await createContributionIssue( submission );
-    const member = memberClientFor( request );
-    if ( member )
-    {
-      // Best effort: the submission already reached the queue even if this record fails.
-      const { error } = await member.from( 'member_contributions' ).insert( {
-        issue_number: issue.number,
-        type: submission.type,
-        intent: submission.intent,
-        name: submission.name,
-        city: submission.city,
-      } );
-      if ( error ) console.warn( '[api/contributions] Could not record member contribution.', error.message );
+    const issue = await createContributionIssue( submission, receipt );
+    if (receipt) {
+      try {
+        await memberWriter().from('member_contributions').update({issue_number: issue.number})
+          .eq('receipt', receipt).is('issue_number', null).throwOnError();
+      } catch {
+        return NextResponse.json({message: '已进入审核队列，账号关联将在访问会员主页时重试，请勿重复投稿。'}, {status: 201});
+      }
     }
     return NextResponse.json( { message: '已进入待审核队列，谢谢你出的一份力！' }, { status: 201 } );
   } catch ( error )
   {
     console.error( '[api/contributions] Failed to create private GitHub issue.', error );
+    if (receipt) return NextResponse.json({error:'暂时无法确认送达，请先到「我的投稿」核实，避免重复提交。'}, {status:503});
     return NextResponse.json( { error: '投稿暂时没有送达，请稍后再试。' }, { status: 503 } );
   }
 }

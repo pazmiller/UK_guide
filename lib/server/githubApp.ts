@@ -7,7 +7,7 @@ import { requiresApprovedChange } from '@/lib/contributions/schema';
 import { loadManualReview } from './manualContributionReview';
 import type { ChangeRequest } from '@/lib/contributions/change-contract';
 import { submissionBranch, submissionRevision } from '@/lib/contributions/revision';
-import { latestProductionEvidence, loadContributionPublication } from './contributionPublication';
+import { latestProductionEvidence, loadContributionPublication, type ProductionReader } from './contributionPublication';
 
 const GITHUB_API_VERSION = '2026-03-10';
 const ISSUE_DATA_PREFIX = '<!-- contribution-data:';
@@ -156,7 +156,11 @@ export function submissionHashFromIssue( body: string | null )
   return encoded ? createHash( 'sha256' ).update( Buffer.from( encoded, 'base64url' ) ).digest( 'hex' ) : '';
 }
 
-export function buildIssueBody( submission: ContributionSubmission )
+export function memberReceiptFromIssue(body: string | null) {
+  return body?.match(/<!-- member-receipt:([a-f0-9-]{36}) -->/)?.[1];
+}
+
+export function buildIssueBody( submission: ContributionSubmission, receipt?: string )
 {
   const source = submission.sourceUrl
     ? `<a href="${escapeHtml( submission.sourceUrl )}">Open submitted link</a>`
@@ -216,6 +220,7 @@ export function buildIssueBody( submission: ContributionSubmission )
     '',
     'Raw submission data is private. Do not copy personal information into a public pull request.',
     '',
+    ...( receipt ? [`<!-- member-receipt:${receipt} -->`] : [] ),
     `${ISSUE_DATA_PREFIX}${encodeSubmission( submission )}${ISSUE_DATA_SUFFIX}`,
   ].join( '\n' );
 }
@@ -254,7 +259,7 @@ async function ensureLabel( label: string )
   }
 }
 
-export async function createContributionIssue( submission: ContributionSubmission )
+export async function createContributionIssue( submission: ContributionSubmission, receipt?: string )
 {
   const repository = getContributionRepository();
   const labels = [
@@ -271,7 +276,7 @@ export async function createContributionIssue( submission: ContributionSubmissio
     method: 'POST',
     body: JSON.stringify( {
       title: `[投稿] ${submission.name} · ${issueContext}`,
-      body: buildIssueBody( submission ),
+      body: buildIssueBody( submission, receipt ),
       labels,
     } ),
   } );
@@ -313,16 +318,31 @@ export async function listContributionIssues()
   } ) ) );
 }
 
-export type ContributionStage = 'pending' | 'processing' | 'live' | 'closed';
+export type ContributionStage = 'pending' | 'processing' | 'merged' | 'deployment-failed' | 'live' | 'closed';
 
 /** A coarse, contributor-facing stage for one contribution issue. */
-export async function getContributionStage( issueNumber: number ): Promise<ContributionStage>
+export async function getContributionStage(
+  issueNumber: number,
+  production: ProductionReader = latestProductionEvidence,
+  onPublished?: (submission: ContributionSubmission, prUrl: string, receipt?: string) => Promise<void>,
+): Promise<ContributionStage>
 {
   const repository = getContributionRepository();
   const issue = await githubRequest<GitHubIssue>( `/repos/${repository.owner}/${repository.repo}/issues/${issueNumber}` );
   const labels = issue.labels.map( label => typeof label === 'string' ? label : label.name ?? '' );
-  if ( labels.includes( 'status:merged' ) ) return 'live';
-  if ( issue.state === 'closed' || labels.includes( 'status:closed' ) ) return 'closed';
+  if (labels.includes('status:closed')) return 'closed';
+  if (labels.some(label => ['status:merged','status:ready','status:manual-ready','status:draft-pr','status:failed','status:manual-review'].includes(label))) {
+    const submission = parseSubmissionFromIssue(issue.body);
+    if (!submission) throw new Error('Missing submission data');
+    const publication = await loadContributionPublication(issueNumber, submissionRevision(submission), production);
+    if (publication.state === 'live' && publication.prUrl) {
+      await onPublished?.(submission, publication.prUrl, memberReceiptFromIssue(issue.body));
+      return 'live';
+    }
+    if (publication.state === 'deployment-failed') return 'deployment-failed';
+    if (publication.state === 'merged' || labels.includes('status:merged')) return 'merged';
+  }
+  if ( issue.state === 'closed' ) return 'closed';
   if ( labels.includes( 'status:submitted' ) ) return 'pending';
   return 'processing';
 }

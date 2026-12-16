@@ -3,10 +3,13 @@ import { NextResponse } from 'next/server';
 import { dispatchContributionWorkflow, getContributionRepository, githubRequest, parseSubmissionFromIssue } from '@/lib/server/githubApp';
 import { invalidateManualReview } from '@/lib/server/manualContributionReview';
 import { parseSubmissionBranch, submissionRevision } from '@/lib/contributions/revision';
+import { syncDeploymentReviews } from '@/lib/server/memberReviewSync';
 
 export const runtime = 'nodejs';
 
 type PullRequestWebhook = {
+  deployment?: { production_environment?: boolean; transient_environment?: boolean };
+  deployment_status?: { state?: string };
   action?: string;
   repository?: { full_name?: string };
   pull_request?: {
@@ -34,7 +37,8 @@ export async function POST( request: Request )
     return NextResponse.json( { error: 'Invalid webhook signature.' }, { status: 401 } );
   }
 
-  if ( request.headers.get( 'x-github-event' ) !== 'pull_request' )
+  const event = request.headers.get('x-github-event');
+  if ( event !== 'pull_request' && event !== 'deployment_status' )
   {
     return NextResponse.json( { ignored: true } );
   }
@@ -48,6 +52,17 @@ export async function POST( request: Request )
     return NextResponse.json( { error: 'Invalid webhook payload.' }, { status: 400 } );
   }
 
+  if (event === 'deployment_status') {
+    if (!process.env.PUBLIC_GITHUB_REPOSITORY || payload.repository?.full_name !== process.env.PUBLIC_GITHUB_REPOSITORY ||
+      !payload.deployment?.production_environment || payload.deployment.transient_environment ||
+      payload.deployment_status?.state !== 'success') return NextResponse.json({ignored: true});
+    try {
+      await syncDeploymentReviews();
+      return NextResponse.json({accepted: true});
+    } catch {
+      return NextResponse.json({error: 'Member sync unavailable.'}, {status: 503});
+    }
+  }
   const allowedActions = new Set( [ 'synchronize', 'reopened', 'closed' ] );
   const branch = payload.pull_request?.head?.ref ?? '';
   const branchMatch = parseSubmissionBranch( branch );

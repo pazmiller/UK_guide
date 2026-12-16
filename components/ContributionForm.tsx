@@ -32,7 +32,7 @@ import
 } from '@/lib/contributions/schema';
 import { getUniversityBySlug, UNIVERSITY_FORM_OPTIONS } from '@/lib/universities/catalog';
 import ExistingContributionEditor from './ExistingContributionEditor';
-import { memberAuthHeader } from '@/lib/memberClient';
+import { members } from '@/lib/memberClient';
 import type { ExistingEdit } from '@/lib/contributions/change-contract';
 
 type ContributionFormState = {
@@ -299,6 +299,11 @@ export default function ContributionForm( { initialType }: { initialType?: Contr
   const [ fileInputKey, setFileInputKey ] = useState( 0 );
   const [ universityChoice, setUniversityChoice ] = useState( '' );
   const [ status, setStatus ] = useState<'idle' | 'uploading' | 'submitting' | 'success' | 'error'>( 'idle' );
+  const [memberId, setMemberId] = useState<string>();
+  useEffect(() => {
+    const subscription = members?.auth.onAuthStateChange((_, session) => setMemberId(session?.user.id)).data.subscription;
+    return () => subscription?.unsubscribe();
+  }, []);
   const [ message, setMessage ] = useState( '' );
   const [existingEdit, setExistingEdit] = useState<ExistingEdit>();
   const existingMode = ['restaurant', 'attraction'].includes( form.type ) && ['update', 'image'].includes( form.intent );
@@ -444,9 +449,12 @@ export default function ContributionForm( { initialType }: { initialType?: Contr
       const imageKeys = await Promise.all( images.map( uploadImage ) );
       setStatus( 'submitting' );
 
+      const session = (await members?.auth.getSession())?.data.session;
+      if (session?.user.id !== memberId)
+        throw new Error('登录状态已变化，请确认账号后再提交。');
       const response = await fetch( '/api/contributions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...await memberAuthHeader() },
+        headers: { 'Content-Type': 'application/json', ...(session && {Authorization: `Bearer ${session.access_token}`}) },
         body: JSON.stringify( {
           ...form,
           ...( existingMode && existingEdit ? {
@@ -771,7 +779,9 @@ export default function ContributionForm( { initialType }: { initialType?: Contr
         <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={event => updateField( 'website', event.target.value )} className="absolute h-px w-px overflow-hidden opacity-0" name="website" />
 
         <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-md text-sm leading-6 text-[#1D3557]/62">{universityReview ? '评价提交会进入审核队列，不会自动公开。' : '请勿提交个人电话、微信、住址或他人的隐私信息。投稿先进入私人审核队列，不会自动公开。'}</p>
+          <p className="max-w-md text-sm leading-6 text-[#1D3557]/62">{universityReview ? '评价提交会进入审核队列，不会自动公开。' : '请勿提交个人电话、微信、住址或他人的隐私信息。投稿先进入私人审核队列，不会自动公开。'}
+            <span className="block">{memberId ? '将关联当前账号，上线后收录到「我的评价」，不影响公开署名。' : '登录后投稿可在「我的评价」查看上线记录。'}</span>
+          </p>
           <button type="submit" disabled={busy} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 bg-[#E63946] px-5 text-base font-black text-white transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#C92935] disabled:cursor-wait disabled:bg-[#E63946]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E63946]">
             {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             {status === 'uploading' ? '正在上传图片' : status === 'submitting' ? '正在送入队列' : '提交审核'}

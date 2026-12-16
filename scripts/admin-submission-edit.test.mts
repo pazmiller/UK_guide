@@ -76,9 +76,12 @@ test( 'partial edit schema does not inject defaults into untouched fields', () =
   for ( const field of ['revision', 'type', 'intent', 'imageKeys', 'imageRightsConfirmed', 'submitterName', 'existingEdit'] ) assert.equal( adminSubmissionEditsSchema.safeParse( { [field]: 'changed' } ).success, false );
 } );
 test( 'corrects city in the same Issue, preserves other information and resets status without dispatch', () => scenario( async h => {
+  const receipt = crypto.randomUUID();
+  h.issue.body = buildIssueBody(restaurant,receipt);
   const oldHash = submissionHashFromIssue( h.issue.body );
   assert.deepEqual( await save( h, adminSubmissionEditsSchema.parse( { city: 'London' } ) ), { ok: true, revision: 2 } );
   assert.deepEqual( parseSubmissionFromIssue( h.issue.body ), { ...restaurant, city: 'London', revision: 2 } );
+  assert.ok(h.issue.body.includes(`<!-- member-receipt:${receipt} -->`));
   assert.notEqual( submissionHashFromIssue( h.issue.body ), oldHash );
   assert.deepEqual( h.issue.labels, ['type:restaurant', 'intent:add', 'custom:keep', 'status:submitted'] );
   assert.deepEqual( h.heads, ['owner:agent/submission-26'] );

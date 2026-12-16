@@ -18,7 +18,9 @@ export async function latestProductionEvidence(): Promise<ProductionEvidence> {
   return { deployment, status: statuses[0] };
 }
 
-export async function loadContributionPublication( issue: number, revision: number, production: () => Promise<ProductionEvidence> ): Promise<Publication> {
+export type ProductionReader = () => Promise<ProductionEvidence | { servingSha: string }>;
+
+export async function loadContributionPublication( issue: number, revision: number, production: ProductionReader ): Promise<Publication> {
   const repo = process.env.PUBLIC_GITHUB_REPOSITORY!;
   const branch = submissionBranch( issue, revision );
   const prs = await githubRequest<Pr[]>( `/repos/${repo}/pulls?state=all&head=${encodeURIComponent( `${repo.split( '/' )[0]}:${branch}` )}` );
@@ -37,9 +39,11 @@ export async function loadContributionPublication( issue: number, revision: numb
   try {
     const evidence = await production();
     if ( !evidence || !pr.merge_commit_sha ) return pending;
-    const { deployment, status } = evidence;
-    const comparison = deployment.sha === pr.merge_commit_sha ? 'identical' : (await githubRequest<{ status: string }>( `/repos/${repo}/compare/${pr.merge_commit_sha}...${deployment.sha}` )).status;
+    const sha = 'servingSha' in evidence ? evidence.servingSha : evidence.deployment.sha;
+    const comparison = sha === pr.merge_commit_sha ? 'identical' : (await githubRequest<{ status: string }>( `/repos/${repo}/compare/${pr.merge_commit_sha}...${sha}` )).status;
     if ( !['identical', 'ahead'].includes( comparison ) ) return pending;
+    if ('servingSha' in evidence) return {state: 'live', prUrl, message: '正式域名当前运行的版本包含该投稿。'};
+    const {status} = evidence;
     if ( status?.state === 'success' ) return { state: 'live', prUrl, message: '已核实：最新生产部署成功，部署提交包含这条投稿。', deploymentUrl: /^https:\/\//.test( status.environment_url ?? '' ) ? status.environment_url : undefined };
     if ( status && ['failure', 'error'].includes( status.state ) ) return { state: 'deployment-failed', prUrl, message: 'PR 已合并，但包含该修改的最新生产部署失败。请查看 Vercel 构建日志并修复；无需重新投稿。' };
     return pending;

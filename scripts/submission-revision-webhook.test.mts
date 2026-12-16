@@ -4,6 +4,7 @@ import test from 'node:test';
 import { build } from 'esbuild';
 
 const harness = {
+  syncs: 0,
   revision: 2 as number | undefined,
   reads: [] as string[],
   invalidations: [] as number[][],
@@ -20,6 +21,7 @@ const bundle = await build( {
   plugins: [{ name: 'offline-webhook', setup( builder ) {
     builder.onResolve( { filter: /^next\/server$/ }, () => ( { path: 'next', namespace: 'stub' } ) );
     builder.onLoad( { filter: /.*/, namespace: 'stub' }, () => ( { contents: 'export const NextResponse = Response;' } ) );
+    builder.onLoad( { filter: /\/memberReviewSync\.ts$/ }, () => ({contents: 'export async function syncDeploymentReviews(){globalThis.revisionWebhookHarness.syncs++}'}));
     builder.onLoad( { filter: /\/githubApp\.ts$/ }, () => ( { contents: `
       export const getContributionRepository = () => ({fullName:'owner/private'});
       export const githubRequest = (...args) => globalThis.revisionWebhookHarness.request(...args);
@@ -41,6 +43,18 @@ test( 'signed PR webhooks ignore old revisions and dispatch the current branch/v
   };
   const reset = () => { harness.reads.length = 0; harness.invalidations.length = 0; harness.dispatches.length = 0; };
   try {
+    for (const [production, state, valid, expected] of [
+      [false, 'success', true, 0], [true, 'failure', true, 0],
+      [true, 'success', false, 0], [true, 'success', true, 1],
+    ] as const) {
+      const body = JSON.stringify({repository: {full_name:'owner/public'}, deployment: {production_environment:production}, deployment_status:{state}});
+      const signature = createHmac('sha256',valid ? 'offline-webhook-secret' : 'wrong').update(body).digest('hex');
+      const response = await POST(new Request('https://site.test/api/github/webhook', {method:'POST', body, headers:{
+        'x-github-event':'deployment_status', 'x-hub-signature-256':'sha256=' + signature,
+      }}));
+      assert.equal(response.status,valid ? 200 : 401);
+      assert.equal(harness.syncs,expected);
+    }
     harness.revision = 2;
     for ( const action of ['synchronize', 'reopened', 'closed'] ) {
       reset();
