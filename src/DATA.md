@@ -1095,3 +1095,18 @@ Bath｜巴斯（餐厅）
 地址： 33 Southgate Street, Bath BA1 1TP
 营业时间： Sun-Sat: 11am - 10:30pm
 图片： 
+
+
+Crawley｜Crawley（景点）
+城市标识： crawley
+城市描述： Crawley的投稿推荐。
+城市封面： /globe.svg
+国家： uk
+导航顺序： 60
+DriversWoods Activity Center
+条目标识： submission-41
+简介： 在伦敦郊区的超大户外airsoft场地，造景非常真实而且大部分道具都是真实的退役影视和军用道具。场地也可以使用pyro grenades（会炸的道具手雷）和烟雾弹等道具。非常适合在国内喜欢wargame但是玩不到airsoft 和 pyro的爱好者们来体验
+价位： 
+地址： Old Hollow, Copthorne, West Sussex RH10 4TA, United Kingdom (near Crawley)
+营业时间： 
+图片： 
