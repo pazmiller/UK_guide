@@ -32,7 +32,7 @@ test('receipt recovery, current revision, deployment evidence, private snapshots
   const sha = 'a'.repeat(40);
   const settings = {GITHUB_APP_ID:'123', GITHUB_APP_INSTALLATION_ID:'12', GITHUB_APP_PRIVATE_KEY:'test',
     PUBLIC_GITHUB_REPOSITORY:'owner/site', CONTRIBUTION_GITHUB_REPOSITORY:'owner/inbox',
-    NEXT_PUBLIC_SUPABASE_URL:'https://db.invalid', SUPABASE_SERVICE_ROLE_KEY:'test',
+    NEXT_PUBLIC_SUPABASE_URL:'https://db.invalid', SUPABASE_SECRET_KEY:'test',
     VERCEL_ENV:'production', VERCEL_GIT_COMMIT_SHA:sha, MEMBER_PRODUCTION_HOST:'site.invalid'};
   Object.assign(process.env,settings);
   const row = {receipt:crypto.randomUUID(), verified:true, archived_revision:null, issue_number:68,

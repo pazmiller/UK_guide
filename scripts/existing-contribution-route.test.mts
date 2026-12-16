@@ -25,7 +25,7 @@ const { GET } = await load( 'app/api/contributions/entries/route.ts' );
 const { POST } = await load( 'app/api/contributions/route.ts' );
 test('only a verified session can reserve a receipt, and only the server chooses the Issue', async () => {
   const oldFetch = globalThis.fetch;
-  const env = {NEXT_PUBLIC_SUPABASE_URL:'https://example.invalid', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'anon', SUPABASE_SERVICE_ROLE_KEY:'secret'};
+  const env = {NEXT_PUBLIC_SUPABASE_URL:'https://example.invalid', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'anon', SUPABASE_SECRET_KEY:'secret'};
   const original = {...process.env};
   Object.assign(process.env,env);
   let uid = '', issue = 0;

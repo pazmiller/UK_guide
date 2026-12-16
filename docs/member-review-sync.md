@@ -2,7 +2,7 @@
 
 ## 上线顺序
 
-1. 在服务端设置 `SUPABASE_SERVICE_ROLE_KEY` 和 `MEMBER_PRODUCTION_HOST=ukeu.vercel.app`（仅主机名）。密钥不要放入 NEXT_PUBLIC 变量。确保生产构建能读取 Vercel 的环境与 Git SHA。
+1. 在服务端设置 `SUPABASE_SECRET_KEY` 和 `MEMBER_PRODUCTION_HOST=ukeu.vercel.app`（仅主机名）。密钥不要放入 NEXT_PUBLIC 变量。确保生产构建能读取 Vercel 的环境与 Git SHA。
 2. 确认 Supabase 已应用 003 和 013。选低流量时间，在切换生产版本前运行 `supabase/migrations/014_auto_review_sync.sql` 一次，紧接着发布网站。切换期间暂停投稿：旧版的客户端写入权限会被撤销，新版在未迁移时也不能为会员登记回执。
 3. 网站仓库现有的 `/api/github/webhook` 在 Pull requests 之外订阅 Deployment statuses，GitHub App 需能读取 Deployments、PR 和提交比较。沿用原来的 Webhook 签名密钥。无需修改私人 Agent。
 
