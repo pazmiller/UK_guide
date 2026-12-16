@@ -12,14 +12,19 @@ test('private historical reviews count alongside editable comments without addin
     user: { id }, access_token: 'mock', refresh_token: 'mock',
     expires_at: Math.floor(Date.now()/1000) + 3600, token_type: 'bearer',
   })), { key: 'sb-' + origin.hostname.split('.')[0] + '-auth-token', id });
-  await page.route('**/api/member/contributions', r => r.fulfill({ json: {items: []} }));
+  let reads = 0;
+  await page.route('**/api/member/contributions', r => r.fulfill({ json: {refreshed:true, items: [
+    {receipt:'mock', issue_number:68, name:'示例小店', type:'restaurant', intent:'add', city:'城市', created_at:'2026-01-01', stage:'live'},
+  ]} }));
+  await page.route('**/contributions/68/1.webp', r => r.fulfill({status:204}));
   await page.route(origin.origin + '/**', r => {
     const request = new URL(r.request().url());
     if (request.pathname.endsWith('/member_review_history')) {
       expect(request.searchParams.get('author')).toBe('eq.' + id);
+      if (++reads === 1) return r.fulfill({json:[]});
       return r.fulfill({ json: [
         {source_key:'review-a', title:'示例大学', context:'硕士', body:'大学原文', href:'/universities/example', rating_steps:6},
-        {source_key:'shop-a', title:'示例小店', context:'城市', body:'历史推荐', href:'/europa/example', rating_steps:null},
+        {source_key:'submission/68', title:'示例小店', context:'城市', body:'历史推荐', href:'/europa/example', rating_steps:null, image_paths:['/contributions/68/1.webp']},
       ] });
     }
     if (request.pathname.endsWith('/restaurant_reviews')) return r.fulfill({json:[
@@ -37,4 +42,7 @@ test('private historical reviews count alongside editable comments without addin
   await expect(panel.getByRole('link', {name:'查看原文'})).toHaveCount(2);
   await expect(panel.getByRole('listitem').filter({hasText:'大学原文'})).toContainText('3 星');
   await expect(panel.getByRole('listitem').filter({hasText:'历史推荐'})).not.toContainText('满分');
+  await expect(panel.getByRole('link', {name:'查看投稿图片 1'})).toHaveAttribute('href','/contributions/68/1.webp');
+  await page.getByRole('tab', {name:/我的投稿/}).click();
+  await expect(panel.getByRole('listitem').filter({hasText:'示例小店'})).toContainText('已上线');
 });

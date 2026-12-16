@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getContributionStage } from '@/lib/server/githubApp';
+import { contributionColumns, productionReader, syncMemberReview } from '@/lib/server/memberReviewSync';
 import { memberClientFor } from '@/lib/server/memberSupabase';
 
 export const runtime = 'nodejs';
@@ -12,14 +12,15 @@ export async function GET( request: Request )
 
   // Row-level security limits this to the caller's own records.
   const { data, error } = await member.from( 'member_contributions' )
-    .select( 'issue_number,type,intent,name,city,created_at' )
+    .select( contributionColumns )
     .order( 'created_at', { ascending: false } )
     .limit( 30 );
   if ( error ) return NextResponse.json( { error: '暂时无法读取投稿记录。', code: error.code }, { status: 502 } );
 
-  const items = await Promise.all( data.map( async row => ( {
-    ...row,
-    stage: await getContributionStage( row.issue_number ).catch( () => 'unknown' as const ),
-  } ) ) );
-  return NextResponse.json( { items }, { headers: { 'Cache-Control': 'private, no-store' } } );
+  const production = productionReader(request);
+  const results = await Promise.all(data.map(row => syncMemberReview(row, production)));
+  return NextResponse.json( {
+    items: results.map(result => result.item),
+    refreshed: results.some(result => result.refreshed),
+  }, { headers: { 'Cache-Control': 'private, no-store' } } );
 }

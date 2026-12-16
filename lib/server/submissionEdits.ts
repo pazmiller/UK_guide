@@ -5,7 +5,7 @@ import { submissionBranch, submissionRevision } from '@/lib/contributions/revisi
 import { findCandidate } from '@/lib/contributions/change-engine';
 import { validateExistingEdit } from '@/lib/contributions/existing';
 import { currentChangeSources } from './approvedChanges';
-import { buildIssueBody, getContributionRepository, githubRequest, parseSubmissionFromIssue, submissionHashFromIssue } from './githubApp';
+import { buildIssueBody, getContributionRepository, githubRequest, memberReceiptFromIssue, parseSubmissionFromIssue, submissionHashFromIssue } from './githubApp';
 import { ReviewConflict } from './manualContributionReview';
 
 type EditableIssue = { body: string; state: string; labels: Array<string | { name?: string }> };
@@ -68,7 +68,7 @@ export async function saveSubmissionEdits( issueNumber: number, expectedHash: st
   await githubRequest( `${issuePath}/comments`, { method: 'POST', body: JSON.stringify( { body: audit } ) } );
   const context = next.type === 'university' ? `${next.studyYear} · ${next.studyProgram}` : next.city;
   await githubRequest( issuePath, { method: 'PATCH', body: JSON.stringify( {
-    title: `[投稿] ${next.name} · ${context}`, body: buildIssueBody( next ),
+    title: `[投稿] ${next.name} · ${context}`, body: buildIssueBody( next, memberReceiptFromIssue(issue.body) ),
     labels: [...names( latest ).filter( label => label && !label.startsWith( 'status:' ) && !label.startsWith( 'routing:' ) ), 'status:submitted'],
   } ) } );
   // Close only after the new revision is saved: old-PR webhooks must see the new version.

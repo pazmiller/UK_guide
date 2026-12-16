@@ -6,7 +6,7 @@ import { completeFields, type ExistingEntry } from '../lib/contributions/existin
 import type { ContributionSubmission } from '../lib/contributions/schema';
 import { londonAttractions } from '../data/london/attractions';
 
-const harness = { writes: [] as ContributionSubmission[] };
+const harness = { writes: [] as ContributionSubmission[], receipts: [] as (string|undefined)[] };
 (globalThis as unknown as { existingRouteHarness: typeof harness }).existingRouteHarness = harness;
 // Exercise actual schema, catalog/filesystem and route; only external writes are stubbed.
 async function load( entryPoint: string ) {
@@ -15,7 +15,7 @@ async function load( entryPoint: string ) {
     b.onResolve( {filter: /^next\/server$/}, () => ( {path: 'next', namespace: 'next'} ) );
     b.onLoad( {filter: /.*/, namespace: 'empty'}, () => ( {contents: ''} ) );
     b.onLoad( {filter: /.*/, namespace: 'next'}, () => ( {contents: 'export const NextResponse = Response;'} ) );
-    b.onLoad( {filter: /\/githubApp\.ts$/}, () => ( {contents: 'export async function createContributionIssue(value) { globalThis.existingRouteHarness.writes.push(value); }'} ) );
+    b.onLoad( {filter: /\/githubApp\.ts$/}, () => ( {contents: 'export async function createContributionIssue(value, receipt) { globalThis.existingRouteHarness.writes.push(value); globalThis.existingRouteHarness.receipts.push(receipt); return {number:68}; }'} ) );
   }}] } );
   const testModule = { exports: {} };
   new Function( 'require', 'module', 'exports', bundle.outputFiles[0].text )( createRequire( import.meta.url ), testModule, testModule.exports );
@@ -23,6 +23,47 @@ async function load( entryPoint: string ) {
 }
 const { GET } = await load( 'app/api/contributions/entries/route.ts' );
 const { POST } = await load( 'app/api/contributions/route.ts' );
+test('only a verified session can reserve a receipt, and only the server chooses the Issue', async () => {
+  const oldFetch = globalThis.fetch;
+  const env = {NEXT_PUBLIC_SUPABASE_URL:'https://example.invalid', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'anon', SUPABASE_SERVICE_ROLE_KEY:'secret'};
+  const original = {...process.env};
+  Object.assign(process.env,env);
+  let uid = '', issue = 0;
+  globalThis.fetch = async (url, init) => {
+    const auth = new Headers(init?.headers).get('authorization');
+    if (String(url).endsWith('/auth/v1/user')) return auth === 'Bearer valid'
+      ? Response.json({id:'owner'}) : Response.json({message:'expired'}, {status:401});
+    assert.equal(auth,'Bearer secret');
+    const body = JSON.parse(String(init?.body));
+    if (init?.method === 'POST') {
+      uid = body.author;
+      assert.equal(body.issue_number,undefined);
+      return Response.json({receipt:'generated'});
+    }
+    issue = body.issue_number;
+    return new Response(null, {status:204});
+  };
+  const request = (token:string) => POST(new Request('https://site.test/api/contributions', {
+    method:'POST', headers:{authorization:'Bearer '+token}, body:JSON.stringify({
+      type:'tip', intent:'add', city:'London', name:'Test', details:'Test', author:'spoofed', issue_number:99,
+    }),
+  }));
+  try {
+    const start = harness.writes.length;
+    assert.equal((await request('expired')).status,401);
+    assert.equal(harness.writes.length,start);
+    assert.equal((await request('valid')).status,201);
+    assert.equal(uid,'owner');
+    assert.equal(harness.receipts.at(-1),'generated');
+    assert.equal(issue,68);
+  } finally {
+    globalThis.fetch = oldFetch;
+    for (const key of Object.keys(env)) {
+      if (original[key] === undefined) delete process.env[key];
+      else process.env[key] = original[key];
+    }
+  }
+});
 const catalogResponse = await GET();
 assert.equal( catalogResponse.status, 200 );
 const catalog = ( await catalogResponse.json() ).entries as ExistingEntry[];
