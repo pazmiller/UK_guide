@@ -78,7 +78,7 @@ export default async function LondonRestaurantsPage( { searchParams }: { searchP
       </section>
 
       {/* Restaurant Avoids */}
-      <AvoidSection items={londonRestaurantAvoids} title="伦敦餐厅避雷" />
+      <AvoidSection items={londonRestaurantAvoids} city="London" title="伦敦餐厅避雷" />
     </div>
   );
 }

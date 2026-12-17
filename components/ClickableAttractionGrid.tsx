@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AttractionCard from './AttractionCard';
 import DetailModal from './DetailModal';
 import { Attraction } from '@/data/types';
@@ -13,6 +13,14 @@ interface Props {
 
 export default function ClickableAttractionGrid({ attractions, locationHint, variant = 'editorial' }: Props) {
   const [selected, setSelected] = useState<Attraction | null>(null);
+
+  useEffect(() => {
+    const slug = new URLSearchParams(location.search).get('attraction');
+    const match = attractions.find(item => item.slug === slug);
+    if (!match) return;
+    const frame = requestAnimationFrame(() => setSelected(match));
+    return () => cancelAnimationFrame(frame);
+  }, [attractions]);
 
   return (
     <>

@@ -48,7 +48,7 @@ export default function LondonAttractionsPage() {
       </section>
 
       {/* Avoid Section */}
-      <AvoidSection items={londonAvoids} title="伦敦避雷指南" />
+      <AvoidSection items={londonAvoids} city="London" title="伦敦避雷指南" />
     </div>
   );
 }

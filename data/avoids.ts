@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { londonAvoids } from './london/attractions';
 import { londonRestaurantAvoids } from './london/restaurants';
 import { swanseaData } from './swansea';
@@ -40,6 +41,13 @@ const legacyAvoids: AvoidEntry[] = [
 ];
 
 type GeneratedAvoid = { city: string; name: string; reason: string; category: string; images: string[] };
+
+// Avoid entries have no slug. Match the directory's city/name identity and
+// keep multilingual names within the review table's 250-character key limit.
+export function avoidReviewKey(city: string, name: string) {
+  const identity = [city, name].map(s => s.normalize('NFKC').trim().toLowerCase()).join('\n');
+  return 'avoid:' + createHash('sha256').update(identity).digest('hex');
+}
 
 export function mergeAvoidEntries( legacy: AvoidEntry[], entries: GeneratedAvoid[] ): AvoidEntry[] {
   const key = ( entry: Pick<AvoidEntry, 'city' | 'name'> ) => [entry.city, entry.name].map( s => s.normalize( 'NFKC' ).trim().toLowerCase() ).join( '\n' );

@@ -24,7 +24,14 @@ export function RatingStar({ steps }: { steps: number }) {
   );
 }
 
-export default function RestaurantReviews({ restaurant }: { restaurant: string }) {
+const reviewCopy = {
+  restaurant: { title: '食客留言', label: '我的餐厅评价', placeholder: '你吃了什么？值得再来吗？' },
+  attraction: { title: '游客留言', label: '我的景点评价', placeholder: '哪里最值得看？有什么游览建议？' },
+  avoid: { title: '体验留言', label: '我的避雷评价', placeholder: '你在这里的实际体验怎么样？' },
+};
+
+export default function RestaurantReviews({ restaurant, kind = 'restaurant' }: { restaurant: string; kind?: keyof typeof reviewCopy }) {
+  const copy = reviewCopy[kind];
   const [rows, setRows] = useState<Review[]>([]);
   const [user, setUser] = useState('');
   const [draft, setDraft] = useState<{ author: string; body: string; rating: number } | null>(null);
@@ -62,7 +69,8 @@ export default function RestaurantReviews({ restaurant }: { restaurant: string }
   if (!members) return null;
   const client = members;
   return <section className="mt-6 border-t border-dashed border-[#457B9D] pt-4">
-    <h3 className="font-bold text-[#1D3557]">食客留言</h3>
+    <h3 className="font-bold text-[#1D3557]">{copy.title}</h3>
+    {kind === 'avoid' && <p className="mt-1 text-sm text-[#1D3557]/75">请为地点的实际体验打分，5 星最好。星级不代表对避雷帖的认同程度。</p>}
     {rows.length > 0 && <ul className="my-3 divide-y divide-[#1D3557]/10">{rows.map(row => (
       <li key={row.author} className="space-y-1 py-3 text-sm">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1D3557]">
@@ -95,9 +103,9 @@ export default function RestaurantReviews({ restaurant }: { restaurant: string }
       <fieldset disabled={busy}>
         <legend className="text-sm font-semibold text-[#1D3557]">你的评分</legend>
         <div className="flex flex-wrap items-center gap-x-2">
-          <div className="flex">
+          <div className="flex w-full max-w-60">
             {starPositions.map(i => (
-              <div key={i} className="relative flex h-11 w-11 min-[360px]:w-12 items-center justify-center">
+              <div key={i} className="relative flex h-11 flex-1 items-center justify-center">
                 <RatingStar steps={rating - i * 2} />
                 <div className="absolute inset-0 grid grid-cols-2">
                   {[i * 2 + 1, i * 2 + 2].map(step => (
@@ -114,10 +122,10 @@ export default function RestaurantReviews({ restaurant }: { restaurant: string }
           <span className="text-xs font-medium tabular-nums text-[#1D3557]">{rating ? `${rating / 2} / 5` : '可选半星'}</span>
         </div>
       </fieldset>
-      <textarea aria-label="我的餐厅评价" maxLength={800} required disabled={busy} value={value}
+      <textarea aria-label={copy.label} maxLength={800} required disabled={busy} value={value}
         onChange={e => setDraft({ author: user, body: e.target.value, rating })}
         className="min-h-24 w-full rounded-xl border border-[#1D3557]/20 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-[#457B9D]"
-        placeholder="你吃了什么？值得再来吗？" />
+        placeholder={copy.placeholder} />
       <button type="submit" className={actionButton} disabled={busy || !value.trim() || !rating}>
         <Send className="size-4" aria-hidden="true" />
         {busy ? '正在保存…' : own ? '更新评价' : '公开发表评价'}

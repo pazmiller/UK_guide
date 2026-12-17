@@ -1,12 +1,15 @@
 import { AlertTriangle } from 'lucide-react';
 import { AvoidItem } from '@/data/types';
+import { avoidReviewKey } from '@/data/avoids';
+import AvoidReviews from './AvoidReviews';
 
 interface AvoidSectionProps {
   items: AvoidItem[];
+  city: string;
   title?: string;
 }
 
-export default function AvoidSection({ items, title = '避雷指南' }: AvoidSectionProps) {
+export default function AvoidSection({ items, city, title = '避雷指南' }: AvoidSectionProps) {
   if (items.length === 0) return null;
 
   return (
@@ -27,6 +30,7 @@ export default function AvoidSection({ items, title = '避雷指南' }: AvoidSec
                 {item.name}
               </h3>
               <p className="text-gray-600 text-sm">{item.reason}</p>
+              <AvoidReviews reviewKey={avoidReviewKey(city, item.name)} name={item.name} />
             </div>
           ))}
         </div>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { BookOpen, ChevronDown, Landmark, MapPin, Utensils } from 'lucide-react';
 import type { AvoidEntry } from '@/data/avoids';
+import AvoidReviews from '@/components/AvoidReviews';
 import styles from './AvoidDirectory.module.css';
 
 const categories = {
@@ -15,7 +16,9 @@ const categories = {
 const filters = ['all', 'restaurant', 'attraction'] as const;
 type Filters = { type: typeof filters[number]; city: string };
 
-function AvoidCard( { item, number }: { item: AvoidEntry; number: number } ) {
+type ReviewableEntry = AvoidEntry & { reviewKey: string };
+
+function AvoidCard( { item, number }: { item: ReviewableEntry; number: number } ) {
   const { label, icon: Icon } = categories[item.type];
   return (
     <article className={styles.card} data-kind={item.type}>
@@ -31,11 +34,12 @@ function AvoidCard( { item, number }: { item: AvoidEntry; number: number } ) {
         </a>)}
       </div> : null}
       <p>{item.reason}</p>
+      <AvoidReviews reviewKey={item.reviewKey} name={item.name} />
     </article>
   );
 }
 
-export default function AvoidDirectory( { allAvoids }: { allAvoids: AvoidEntry[] } ) {
+export default function AvoidDirectory( { allAvoids }: { allAvoids: ReviewableEntry[] } ) {
   const [selection, setSelection] = useState<Filters | null>(null);
   const { type, city } = selection ?? { type: 'all', city: 'all' };
   const cities = Array.from(new Set(allAvoids.map(item => item.city)));

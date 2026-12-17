@@ -83,7 +83,7 @@ export default function MemberWorkspace( { restaurants }: { restaurants: Restaur
   {
     return (
       <Shell art={<CardIllustration />}>
-        <p className={styles.lede}>登录后可以看到你投过的稿和审核进度、写过的餐厅评价，也可以设置自己的会员资料。</p>
+        <p className={styles.lede}>登录后可以查看投稿进度、餐厅、景点和避雷评价，也可以设置自己的会员资料。</p>
         <MemberEmailAuth />
         <GoogleSignInButton className="w-full max-w-[420px]" onClick={async () =>
         {
@@ -480,7 +480,7 @@ function Reviews( { items, history, restaurants }: { items: MyReview[] | null | 
   if ( items === undefined || history === undefined ) return <p role="status" className={styles.status}>正在读取评价…</p>;
   if ( items && history && !items.length && !history.length )
   {
-    return <Empty kicker="NO REVIEWS YET" text="这里会显示你的「食客留言」，以及登录后提交并已上线的投稿。" href="/london/restaurants" action="找家餐厅" />;
+    return <Empty kicker="NO REVIEWS YET" text="这里会显示你的餐厅、景点和避雷评价，以及登录后提交并已上线的投稿。" href="/london/restaurants" action="找家餐厅" />;
   }
   const comments = (items ?? []).map( item => {
     const [ hint, slug = '' ] = item.restaurant.split( ':' );
