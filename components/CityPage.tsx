@@ -107,7 +107,7 @@ export default function CityPage({ data, backLink, backLabel }: CityPageProps) {
 
       {/* Avoid */}
       {data.avoids && data.avoids.length > 0 && (
-        <AvoidSection items={data.avoids} />
+        <AvoidSection items={data.avoids} city={data.nameEn} />
       )}
 
       {/* Tips */}
