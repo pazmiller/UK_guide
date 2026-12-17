@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "generatedAt": "2026-12-06T14:38:35.155Z",
+  "generatedAt": "2026-12-16T15:37:49.669Z",
   "source": "src/DATA.json",
   "cities": [
     {
@@ -371,6 +371,30 @@
       "attractions": [],
       "avoids": [],
       "tips": []
+    },
+    {
+      "slug": "crawley",
+      "name": "Crawley",
+      "nameEn": "Crawley",
+      "description": "Crawley的投稿推荐。",
+      "heroImage": "/globe.svg",
+      "country": "uk",
+      "order": 60,
+      "restaurants": [],
+      "cafes": [],
+      "attractions": [
+        {
+          "id": "crawley-attraction-submission-41",
+          "slug": "submission-41",
+          "name": "DriversWoods Activity Center",
+          "shortDescription": "在伦敦郊区的超大户外airsoft场地，造景非常真实而且大部分道具都是真实的退役影视和军用道具。场地也可以使用pyro grenades（会炸的道具手雷）和烟雾弹等道具。非常适合在国内喜欢wargame但是玩不到airsoft 和 pyro的爱好者们来体验",
+          "description": "在伦敦郊区的超大户外airsoft场地，造景非常真实而且大部分道具都是真实的退役影视和军用道具。场地也可以使用pyro grenades（会炸的道具手雷）和烟雾弹等道具。非常适合在国内喜欢wargame但是玩不到airsoft 和 pyro的爱好者们来体验",
+          "address": "Old Hollow, Copthorne, West Sussex RH10 4TA, United Kingdom (near Crawley)",
+          "images": []
+        }
+      ],
+      "avoids": [],
+      "tips": []
     }
   ],
   "avoidEntries": [
@@ -384,7 +408,7 @@
       ]
     }
   ],
-  "chunkCount": 140,
+  "chunkCount": 141,
   "chunks": [
     {
       "id": "0001-london-restaurant-med-salleh-kopitiam",
@@ -2821,6 +2845,21 @@
         "restaurant",
         "Bath｜巴斯（餐厅）",
         "鑫烨菜馆（East Meets West Chinese Restaurant）"
+      ]
+    },
+    {
+      "id": "0141-crawley-attraction-driverswoods-activity-center",
+      "city": "Crawley",
+      "category": "attraction",
+      "section": "Crawley｜Crawley（景点）",
+      "title": "DriversWoods Activity Center",
+      "content": "城市/地区：Crawley\n分类：attraction\n来源章节：Crawley｜Crawley（景点）\n条目：DriversWoods Activity Center\n条目标识： submission-41\n简介： 在伦敦郊区的超大户外airsoft场地，造景非常真实而且大部分道具都是真实的退役影视和军用道具。场地也可以使用pyro grenades（会炸的道具手雷）和烟雾弹等道具。非常适合在国内喜欢wargame但是玩不到airsoft 和 pyro的爱好者们来体验\n价位：\n地址： Old Hollow, Copthorne, West Sussex RH10 4TA, United Kingdom (near Crawley)\n营业时间：\n图片：",
+      "source": "src/DATA.json",
+      "tags": [
+        "Crawley",
+        "attraction",
+        "Crawley｜Crawley（景点）",
+        "DriversWoods Activity Center"
       ]
     }
   ]
